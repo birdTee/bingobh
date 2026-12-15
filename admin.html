@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>หลังบ้าน · บิงโกคาแรคเตอร์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%231d3f8f%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<style>
+body{min-height:100vh}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px}
+.top h1{margin:0;font-size:18px;font-weight:600;color:var(--navy);margin-right:auto;line-height:1.2}
+.top h1 small{display:block;font-size:12px;color:var(--soft);font-weight:400}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;font-weight:500;font-size:15px;white-space:nowrap}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:var(--navy);color:#fff}.btn.pri:hover{background:var(--navy2)}
+.btn.sec{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn.sec:hover{background:var(--row)}
+.btn.warn{background:#fff;border:1px solid #f3c2cb;color:var(--red)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:8px}
+.dot{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;line-height:20px;text-align:center}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#fff;border-radius:12px;padding:8px 14px;box-shadow:var(--shadow);font-size:13px;color:var(--soft)}
+.stat b{display:block;font-size:20px;color:var(--navy);line-height:1.2}
+.search{flex:1;min-width:180px;max-width:320px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:38px;border-radius:0;padding:0 12px;background:transparent;color:var(--soft);font-size:14px}
+.seg button.on{background:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin-bottom:40px}
+.slot{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:10px;display:flex;flex-direction:column;gap:8px;position:relative;border:2px solid transparent}
+.slot.dirty{border-color:#f3c2cb}
+.slot.drop{border-color:var(--navy);background:#f4f7fe}
+.slot .pic{aspect-ratio:1;border-radius:10px;background:var(--row);display:grid;place-items:center;overflow:hidden;position:relative;cursor:pointer}
+.slot .pic img{width:88%;height:88%;object-fit:contain}
+.slot .pic.custom img{width:100%;height:100%;object-fit:cover}
+.slot .pic .busy{position:absolute;inset:0;background:#fffc;display:grid;place-items:center;font-size:13px;color:var(--navy)}
+.badge2{position:absolute;top:8px;left:8px;z-index:1;background:var(--navy);color:#fff;font-weight:700;font-size:13px;border-radius:8px;padding:1px 8px}
+.tag{position:absolute;top:8px;right:8px;z-index:1;font-size:11px;border-radius:99px;padding:1px 8px;background:#e6edfb;color:var(--navy)}
+.tag.new{background:#fdecef;color:var(--red)}
+.slot input.name{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;width:100%}
+.slot .acts{display:flex;gap:6px}
+.slot .acts .btn{flex:1;justify-content:center}
+.login{max-width:380px;margin:12vh auto;text-align:center}
+.login input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin:14px 0 10px}
+.err{color:var(--red);font-size:14px;min-height:1.4em;margin:4px 0 0}
+.modal{position:fixed;inset:0;background:rgba(28,42,74,.45);display:grid;place-items:center;z-index:30;padding:16px}
+.modal .box{background:#fff;border-radius:18px;padding:20px;width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;gap:12px}
+.modal h2{margin:0;font-size:20px;color:var(--navy)}
+.rows{overflow:auto;display:grid;gap:8px;min-height:0}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) 92px minmax(0,1.2fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px}
+.row img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.row .fn{font-size:12px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row input,.row select,.opt select,.opt input{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:14px;width:100%;background:#fff}
+.opt{display:flex;gap:12px;flex-wrap:wrap;align-items:end;font-size:13px;color:var(--soft)}
+.opt label{display:grid;gap:4px}
+.prog{height:8px;background:var(--row);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--navy);transition:width .2s}
+.help{font-size:13px;color:var(--soft);margin:0}
+@media(max-width:600px){.row{grid-template-columns:48px minmax(0,1fr) 70px}.row .nm{grid-column:2/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<section class="panel login hide" id="loginBox">
+  <h2 style="font-size:22px;color:var(--navy)">หลังบ้านบิงโก</h2>
+  <p class="hint">ใส่รหัสผ่านผู้ดูแลเพื่อจัดการภาพคาแรคเตอร์</p>
+  <form id="loginForm">
+    <input type="password" id="pw" placeholder="รหัสผ่าน" autocomplete="current-password" aria-label="รหัสผ่าน">
+    <button class="btn pri" style="width:100%;justify-content:center;min-height:46px">เข้าสู่ระบบ</button>
+  </form>
+  <p class="err" id="loginErr"></p>
+</section>
+
+<div id="app" class="hide">
+  <header class="top"><div class="wrap">
+    <h1>จัดการภาพคาแรคเตอร์<small>บิงโก 75 ช่อง · B 1–15 · I 16–30 · N 31–45 · G 46–60 · O 61–75</small></h1>
+    <button class="btn sec" id="bulkBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>อัปโหลดหลายรูป</button>
+    <button class="btn pri" id="saveBtn" disabled><svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>บันทึก <span class="dot hide" id="dirtyN">0</span></button>
+    <a class="btn sec" href="/" target="_blank" rel="noopener">เปิดเกม</a>
+    <button class="btn sec" id="logoutBtn">ออก</button>
+  </div></header>
+
+  <main class="wrap">
+    <div class="bar">
+      <div class="stats">
+        <div class="stat"><b id="sCustom">0</b>ภาพที่อัปโหลด</div>
+        <div class="stat"><b id="sNamed">0</b>ชื่อที่แก้</div>
+        <div class="stat"><b id="sUpdated">–</b>บันทึกล่าสุด</div>
+      </div>
+      <input class="search" id="q" placeholder="ค้นหาชื่อหรือเลขช่อง" aria-label="ค้นหา">
+      <div class="seg" id="segShow"><button data-v="all" class="on">ทั้งหมด</button><button data-v="custom">อัปโหลดแล้ว</button><button data-v="default">ภาพเดิม</button></div>
+      <div class="seg" id="segCol"><button data-v="0" class="on">ทุกแถว</button><button data-v="1">B</button><button data-v="2">I</button><button data-v="3">N</button><button data-v="4">G</button><button data-v="5">O</button></div>
+      <label class="opt" style="display:flex;align-items:center;gap:6px">การใส่รูป
+        <select id="fitMode" style="width:auto"><option value="cover">ครอบให้เต็มกรอบ</option><option value="contain">ใส่ทั้งภาพ</option></select>
+      </label>
+    </div>
+    <p class="help">คลิกที่ภาพหรือลากไฟล์มาวางบนช่องเพื่อเปลี่ยนรูป แก้ชื่อในช่องข้อความ แล้วกด <b>บันทึก</b> ภาพจะถูกย่อเป็น 512×512 ก่อนอัปโหลด ผู้เล่นจะเห็นภาพใหม่เมื่อเปิดหน้าเกมใหม่</p>
+    <div class="grid" id="grid" style="margin-top:12px"></div>
+  </main>
+</div>
+
+<div class="modal hide" id="bulk"><div class="box">
+  <h2>อัปโหลดหลายรูป</h2>
+  <p class="help">เลือกได้หลายไฟล์ ถ้าชื่อไฟล์มีเลข 1–75 (เช่น <b>12.jpg</b> หรือ <b>12-พยาบาลแอน.png</b>) ระบบจะใส่ช่องตามเลขนั้นให้เอง ไฟล์ที่ไม่มีเลขจะเรียงต่อจากช่องเริ่มต้น</p>
+  <div class="opt">
+    <label>ไฟล์<input type="file" id="bulkFiles" accept="image/*" multiple></label>
+    <label>เริ่มที่ช่อง<input type="number" id="bulkStart" min="1" max="75" value="1" style="width:90px"></label>
+    <label style="display:flex;align-items:center;gap:6px;flex-direction:row"><input type="checkbox" id="bulkName" checked style="width:auto;min-height:0">ใช้ชื่อไฟล์เป็นชื่อคาแรคเตอร์</label>
+  </div>
+  <div class="rows" id="bulkRows"></div>
+  <div class="prog hide" id="bulkProg"><i></i></div>
+  <p class="err" id="bulkErr"></p>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn sec" id="bulkCancel">ยกเลิก</button>
+    <button class="btn pri" id="bulkGo" disabled>อัปโหลด</button>
+  </div>
+</div></div>
+
+<div class="toast hide" id="toast"></div>
+<input type="file" id="oneFile" accept="image/*" class="hide">
+
+<script src="common.js"></script>
+<script>
+{
+const B = BINGO, $ = id => document.getElementById(id);
+const KEY = "bbh-admin-key";
+let key = sessionStorage.getItem(KEY) || "";
+let saved = {};   // n -> {name,url} as stored
+let draft = {};   // n -> {name,url} being edited
+let updated = null;
+let filterShow = "all", filterCol = 0, busy = new Set();
+
+const pad = n => String(n).padStart(2, "0");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const toast = t => { const e = $("toast"); e.textContent = t; e.classList.remove("hide"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add("hide"), 2600); };
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body === undefined ? "GET" : "POST", headers: { "Content-Type": "application/json", "x-admin-key": key }, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
+  let data = {}; try { data = await r.json(); } catch (e) {}
+  if (!r.ok) { const err = new Error(data.error || ("HTTP " + r.status)); err.status = r.status; throw err; }
+  return data;
+}
+
+/* ---------- login ---------- */
+async function tryLogin(k) {
+  key = k;
+  try { await api("/api/check", {}); sessionStorage.setItem(KEY, k); return true; }
+  catch (e) { $("loginErr").textContent = e.status === 401 ? "รหัสผ่านไม่ถูกต้อง" : "เชื่อมต่อไม่ได้: " + e.message; return false; }
+}
+$("loginForm").onsubmit = async e => {
+  e.preventDefault(); $("loginErr").textContent = "";
+  if (await tryLogin($("pw").value)) start();
+};
+$("logoutBtn").onclick = () => { sessionStorage.removeItem(KEY); location.reload(); };
+
+/* ---------- data ---------- */
+async function load() {
+  const cfg = await fetch("/api/config", { cache: "no-store" }).then(r => r.json()).catch(() => ({ items: [] }));
+  saved = {}; for (const it of cfg.items || []) saved[it.n] = { name: it.name || "", url: it.url || "" };
+  draft = JSON.parse(JSON.stringify(saved));
+  updated = cfg.updated;
+}
+const cur = n => draft[n] || { name: "", url: "" };
+const isDirty = n => (cur(n).name || "") !== ((saved[n] || {}).name || "") || (cur(n).url || "") !== ((saved[n] || {}).url || "");
+const setDraft = (n, patch) => { draft[n] = { ...cur(n), ...patch }; refreshSlot(n); refreshTop(); };
+
+/* ---------- image processing: square 512px webp ---------- */
+async function toSquare(file) {
+  const bmp = await createImageBitmap(file);
+  const S = 512, c = document.createElement("canvas"); c.width = c.height = S;
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+  const mode = $("fitMode").value;
+  const k = mode === "cover" ? Math.max(S / bmp.width, S / bmp.height) : Math.min(S / bmp.width, S / bmp.height);
+  const w = bmp.width * k, h = bmp.height * k;
+  g.drawImage(bmp, (S - w) / 2, (S - h) / 2, w, h);
+  let data = c.toDataURL("image/webp", 0.86);
+  if (!data.startsWith("data:image/webp")) data = c.toDataURL("image/jpeg", 0.88);
+  return data;
+}
+async function uploadTo(n, file) {
+  busy.add(n); refreshSlot(n);
+  try {
+    const data = await toSquare(file);
+    const r = await api("/api/upload", { n, data });
+    setDraft(n, { url: r.url });
+    return true;
+  } catch (e) {
+    toast("ช่อง " + n + " อัปโหลดไม่สำเร็จ: " + (e.status === 401 ? "รหัสผ่านหมดอายุ" : e.message));
+    return false;
+  } finally { busy.delete(n); refreshSlot(n); }
+}
+
+/* ---------- grid ---------- */
+function slotHTML(n) {
+  return `<div class="slot" id="s${n}" data-n="${n}">
+    <span class="badge2">${B.letter(n)} ${n}</span><span class="tag" id="t${n}"></span>
+    <div class="pic" id="p${n}" title="คลิกเพื่อเปลี่ยนรูป"><img alt=""></div>
+    <input class="name" id="nm${n}" maxlength="40" aria-label="ชื่อช่อง ${n}">
+    <div class="acts">
+      <button class="btn sec sm" data-act="pick">เปลี่ยนรูป</button>
+      <button class="btn warn sm" data-act="reset">คืนค่าเดิม</button>
+    </div></div>`;
+}
+function refreshSlot(n) {
+  const c = cur(n), el = $("s" + n); if (!el) return;
+  const pic = $("p" + n), im = pic.querySelector("img");
+  const src = c.url || B.defaultSrc(n);
+  if (im.getAttribute("src") !== src) im.src = src;
+  pic.classList.toggle("custom", !!c.url);
+  let bz = pic.querySelector(".busy");
+  if (busy.has(n) && !bz) { bz = document.createElement("div"); bz.className = "busy"; bz.textContent = "กำลังอัปโหลด…"; pic.append(bz); }
+  if (!busy.has(n) && bz) bz.remove();
+  const nm = $("nm" + n); nm.placeholder = B.DEFAULT_CH[n - 1];
+  if (document.activeElement !== nm) nm.value = c.name || "";
+  const dirty = isDirty(n); el.classList.toggle("dirty", dirty);
+  const t = $("t" + n); t.textContent = dirty ? "ยังไม่บันทึก" : c.url ? "ภาพใหม่" : ""; t.className = "tag" + (dirty ? " new" : ""); t.classList.toggle("hide", !t.textContent);
+  applyFilter(n);
+}
+function applyFilter(n) {
+  const c = cur(n), q = $("q").value.trim().toLowerCase();
+  const name = (c.name || B.DEFAULT_CH[n - 1]).toLowerCase();
+  let show = true;
+  if (filterShow === "custom") show = !!c.url; else if (filterShow === "default") show = !c.url;
+  if (filterCol && Math.ceil(n / 15) !== filterCol) show = false;
+  if (q && !(name.includes(q) || String(n) === q || (B.letter(n) + n).toLowerCase() === q)) show = false;
+  $("s" + n).classList.toggle("hide", !show);
+}
+function refreshTop() {
+  let custom = 0, named = 0, dirty = 0;
+  for (let n = 1; n <= 75; n++) { const c = cur(n); if (c.url) custom++; if (c.name) named++; if (isDirty(n)) dirty++; }
+  $("sCustom").textContent = custom; $("sNamed").textContent = named;
+  $("sUpdated").textContent = updated ? new Date(updated).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" }) : "–";
+  $("dirtyN").textContent = dirty; $("dirtyN").classList.toggle("hide", !dirty); $("saveBtn").disabled = !dirty || busy.size > 0;
+}
+function buildGrid() {
+  $("grid").innerHTML = Array.from({ length: 75 }, (_, i) => slotHTML(i + 1)).join("");
+  for (let n = 1; n <= 75; n++) refreshSlot(n);
+  refreshTop();
+}
+let pickFor = 0;
+$("grid").addEventListener("click", e => {
+  const slot = e.target.closest(".slot"); if (!slot) return;
+  const n = +slot.dataset.n, act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "reset") { setDraft(n, { url: "", name: "" }); return; }
+  if (act === "pick" || e.target.closest(".pic")) { if (busy.has(n)) return; pickFor = n; $("oneFile").value = ""; $("oneFile").click(); }
+});
+$("grid").addEventListener("input", e => { if (e.target.classList.contains("name")) { const n = +e.target.closest(".slot").dataset.n; draft[n] = { ...cur(n), name: e.target.value.trim() }; refreshSlot(n); refreshTop(); } });
+$("oneFile").onchange = async () => { const f = $("oneFile").files[0]; if (f && pickFor) { await uploadTo(pickFor, f); refreshTop(); } };
+// drag & drop a file onto a slot
+$("grid").addEventListener("dragover", e => { const s = e.target.closest(".slot"); if (s) { e.preventDefault(); s.classList.add("drop"); } });
+$("grid").addEventListener("dragleave", e => { const s = e.target.closest(".slot"); if (s) s.classList.remove("drop"); });
+$("grid").addEventListener("drop", async e => { const s = e.target.closest(".slot"); if (!s) return; e.preventDefault(); s.classList.remove("drop"); const f = [...e.dataTransfer.files].find(f => f.type.startsWith("image/")); if (f) { await uploadTo(+s.dataset.n, f); refreshTop(); } });
+
+$("q").oninput = () => { for (let n = 1; n <= 75; n++) applyFilter(n); };
+const seg = (id, fn) => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; [...$(id).children].forEach(x => x.classList.toggle("on", x === b)); fn(b.dataset.v); for (let n = 1; n <= 75; n++) applyFilter(n); };
+seg("segShow", v => filterShow = v); seg("segCol", v => filterCol = +v);
+
+/* ---------- save ---------- */
+$("saveBtn").onclick = async () => {
+  $("saveBtn").disabled = true;
+  try {
+    const items = [];
+    for (let n = 1; n <= 75; n++) { const c = cur(n); if (c.name || c.url) items.push({ n, ...(c.name ? { name: c.name } : {}), ...(c.url ? { url: c.url } : {}) }); }
+    const r = await api("/api/save", { items });
+    saved = JSON.parse(JSON.stringify(draft)); updated = r.updated;
+    for (let n = 1; n <= 75; n++) refreshSlot(n); refreshTop();
+    toast("บันทึกแล้ว" + (r.removed ? ` · ลบภาพที่ไม่ใช้ ${r.removed} ไฟล์` : ""));
+  } catch (e) { toast("บันทึกไม่สำเร็จ: " + (e.status === 401 ? "รหัสผ่านหมดอายุ" : e.message)); refreshTop(); }
+};
+addEventListener("beforeunload", e => { for (let n = 1; n <= 75; n++) if (isDirty(n)) { e.preventDefault(); e.returnValue = ""; return; } });
+
+/* ---------- bulk upload ---------- */
+let bulkList = [];
+$("bulkBtn").onclick = () => { bulkList = []; $("bulkFiles").value = ""; renderBulk(); $("bulkErr").textContent = ""; $("bulk").classList.remove("hide"); };
+$("bulkCancel").onclick = () => $("bulk").classList.add("hide");
+function assign() {
+  const taken = new Set(); let next = Math.min(75, Math.max(1, +$("bulkStart").value || 1));
+  for (const it of bulkList) { const m = it.file.name.match(/(?:^|[^0-9])([1-9]|[1-6][0-9]|7[0-5])(?![0-9])/); it.auto = m ? +m[1] : 0; }
+  for (const it of bulkList) if (it.auto && !taken.has(it.auto)) { it.n = it.auto; taken.add(it.n); } else it.n = 0;
+  for (const it of bulkList) if (!it.n) { while (taken.has(next) && next <= 75) next++; it.n = next <= 75 ? next : 0; if (it.n) taken.add(it.n); }
+  for (const it of bulkList) it.name = $("bulkName").checked ? it.file.name.replace(/\.[^.]+$/, "").replace(/^\D*\d+[\s._-]*/, "").replace(/[_-]+/g, " ").trim().slice(0, 40) : "";
+}
+function renderBulk() {
+  $("bulkRows").innerHTML = bulkList.map((it, i) => `<div class="row" data-i="${i}">
+    <img src="${it.preview}" alt="">
+    <div class="fn">${esc(it.file.name)}</div>
+    <select data-k="n">${Array.from({ length: 75 }, (_, k) => `<option value="${k + 1}"${it.n === k + 1 ? " selected" : ""}>${B.letter(k + 1)} ${k + 1}</option>`).join("")}<option value="0"${!it.n ? " selected" : ""}>ข้าม</option></select>
+    <input class="nm" data-k="name" maxlength="40" placeholder="ชื่อ (เว้นว่างใช้ชื่อเดิม)" value="${esc(it.name)}">
+  </div>`).join("");
+  const dup = new Set(), dups = new Set(); bulkList.forEach(it => { if (it.n) { if (dup.has(it.n)) dups.add(it.n); dup.add(it.n); } });
+  $("bulkErr").textContent = dups.size ? "มีหลายไฟล์ใช้ช่องเดียวกัน: " + [...dups].join(", ") : "";
+  const count = bulkList.filter(it => it.n).length;
+  $("bulkGo").disabled = !count || dups.size > 0; $("bulkGo").textContent = count ? `อัปโหลด ${count} รูป` : "อัปโหลด";
+}
+$("bulkFiles").onchange = () => {
+  bulkList.forEach(it => URL.revokeObjectURL(it.preview));
+  bulkList = [...$("bulkFiles").files].filter(f => f.type.startsWith("image/")).slice(0, 75).map(file => ({ file, preview: URL.createObjectURL(file) }));
+  assign(); renderBulk();
+};
+$("bulkStart").oninput = () => { assign(); renderBulk(); };
+$("bulkName").onchange = () => { assign(); renderBulk(); };
+$("bulkRows").addEventListener("change", e => { const row = e.target.closest(".row"); if (!row) return; const it = bulkList[+row.dataset.i]; if (e.target.dataset.k === "n") it.n = +e.target.value; else it.name = e.target.value.trim(); renderBulk(); });
+$("bulkGo").onclick = async () => {
+  const todo = bulkList.filter(it => it.n); if (!todo.length) return;
+  $("bulkGo").disabled = true; $("bulkProg").classList.remove("hide"); let done = 0, ok = 0;
+  const bar = $("bulkProg").firstElementChild;
+  const queue = todo.slice();
+  async function worker() { while (queue.length) { const it = queue.shift(); if (await uploadTo(it.n, it.file)) { ok++; if (it.name) setDraft(it.n, { name: it.name }); } done++; bar.style.width = (done / todo.length * 100) + "%"; } }
+  await Promise.all([worker(), worker(), worker()]);
+  $("bulkProg").classList.add("hide"); bar.style.width = "0";
+  $("bulk").classList.add("hide"); refreshTop();
+  toast(`อัปโหลดแล้ว ${ok}/${todo.length} รูป · กด “บันทึก” เพื่อใช้งาน`);
+};
+
+/* ---------- start ---------- */
+async function start() {
+  $("loginBox").classList.add("hide"); $("app").classList.remove("hide");
+  await load(); buildGrid();
+}
+(async () => {
+  if (key && await tryLogin(key)) start();
+  else { $("loginBox").classList.remove("hide"); $("pw").focus(); }
+})();
+}
+</script>
+</body>
+</html>

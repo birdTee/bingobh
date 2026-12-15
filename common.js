@@ -12,8 +12,12 @@ window.BINGO = (() => {
     const h = (n * 47) % 360;
     return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="38" r="20" fill="hsl(${h},70%,60%)"/><path d="M14 96c4-26 20-36 36-36s32 10 36 36z" fill="hsl(${h},60%,45%)"/><text x="50" y="45" font-size="18" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700">${n}</text></svg>`);
   };
+  const DEFAULT_CH = CH.slice();
+  const CUSTOM = {};           // slot -> uploaded image url (from the admin page)
+  const defaultSrc = n => "img/c" + pad(n) + ".webp";
+  const srcOf = n => CUSTOM[n] || defaultSrc(n);
   const img = n => {
-    const i = new Image(); i.alt = CH[n - 1]; i.src = "img/c" + pad(n) + ".webp";
+    const i = new Image(); i.alt = CH[n - 1]; i.src = srcOf(n);
     i.onerror = () => { i.onerror = null; i.src = fallback(n); };
     return i;
   };
@@ -57,5 +61,17 @@ window.BINGO = (() => {
   const ball = (el, n) => { el.innerHTML = ""; if (!n) el.innerHTML = '<div class="q">?</div>'; else el.append(img(n)); };
   // เซิร์ฟเวอร์ STUN สาธารณะช่วยให้ต่อกันได้ข้ามเครือข่าย
   const PEER_OPTS = { debug: 1, config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:global.stun.twilio.com:3478" }] } };
-  return { CH, L, letter, img, lineOf, validCard, newCard, store, rid, toast, overlay, ball, PEER_OPTS };
+  // load names/images set on the admin page; the game starts with the defaults if this fails or is slow
+  const ready = Promise.race([
+    fetch("/api/config", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(cfg => {
+      for (const it of (cfg && Array.isArray(cfg.items)) ? cfg.items : []) {
+        const n = Number(it.n);
+        if (!Number.isInteger(n) || n < 1 || n > 75) continue;
+        if (typeof it.name === "string" && it.name.trim()) CH[n - 1] = it.name.trim().slice(0, 40);
+        if (typeof it.url === "string" && /^https:\/\//.test(it.url)) CUSTOM[n] = it.url;
+      }
+    }).catch(() => {}),
+    new Promise(r => setTimeout(r, 4000))
+  ]);
+  return { CH, DEFAULT_CH, CUSTOM, defaultSrc, srcOf, ready, L, letter, img, lineOf, validCard, newCard, store, rid, toast, overlay, ball, PEER_OPTS };
 })();

@@ -167,7 +167,7 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
 <script src="vendor/qrcode.js"></script>
 <script src="common.js"></script>
 <script>
-{
+BINGO.ready.then(() => {
 const B = BINGO, $ = id => document.getElementById(id);
 /* measure the height that is really visible and lay the page out in it (CSS vh/svh are unreliable on some phones) */
 const visH = () => Math.min(innerHeight, document.documentElement.clientHeight || 1e9, window.visualViewport ? visualViewport.height : 1e9);
@@ -198,7 +198,7 @@ function fitBall() {
 }
 const fitAll = () => { fit(); fitBall(); if (location.hash === "#debug") fit(); };
 fitAll(); addEventListener("resize", fitAll); upright.addEventListener("change", fitAll);
-addEventListener("load", () => { fitAll(); setTimeout(fitAll, 500); setTimeout(fitAll, 1500); });
+addEventListener("load", fitAll); setTimeout(fitAll, 300); setTimeout(fitAll, 1200);
 document.fonts && document.fonts.ready.then(fitAll);
 addEventListener("resize", fit); addEventListener("orientationchange", () => setTimeout(fit, 300));
 window.visualViewport && visualViewport.addEventListener("resize", fit);
@@ -363,7 +363,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) keep
 addEventListener("online", keepAlive);
 render();
 if (window.Peer) openRoom(); else setConn("โหลดระบบเชื่อมต่อไม่ได้", "bad");
-}
+});
 </script>
 </body>
 </html>

@@ -83,7 +83,7 @@ h1{margin:0;font-size:18px;font-weight:600;color:var(--navy);flex:1}
 <script src="vendor/peerjs.min.js"></script>
 <script src="common.js"></script>
 <script>
-{
+BINGO.ready.then(() => {
 const B = BINGO, $ = id => document.getElementById(id);
 const hostId = decodeURIComponent(location.hash.slice(1));
 $("overBtn").onclick = () => $("over").classList.add("hide");
@@ -195,7 +195,7 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
   renderCard(); renderGame();
   if (window.Peer) connect(); else setConn("โหลดระบบเชื่อมต่อไม่ได้", "bad");
 }
-}
+});
 </script>
 </body>
 </html>
