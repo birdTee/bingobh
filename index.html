@@ -11,12 +11,13 @@
 <link rel="stylesheet" href="style.css">
 <style>
 html,body{height:100%}
-body{height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{height:var(--app-h,100dvh);overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 :root{--gap:clamp(6px,1.4vmin,14px);--t-no:clamp(26px,6.5vmin,68px);--t-name:clamp(15px,3.2vmin,32px);--t-btn:clamp(17px,3.4vmin,32px);--t-ttl:clamp(14px,2.4vmin,24px);--t-sm:clamp(11px,1.6vmin,15px);--btn:clamp(42px,7.5vmin,78px)}
 main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"stage" "qr" "board"}
 .card{background:var(--card);color:var(--ink);border-radius:clamp(12px,1.8vmin,18px);box-shadow:var(--shadow);min-height:0;min-width:0;overflow:hidden;padding:var(--gap);position:relative}
 /* ---- stage ---- */
-#stage{grid-area:stage;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--gap);align-items:center}
+#stage{grid-area:stage}
+.stagein{height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--gap);align-items:center}
 .ballbox{display:grid;place-items:center}
 .ball{width:var(--ball,min(42vw,27vh));position:relative}
 .ball img{width:76%;height:76%}
@@ -68,11 +69,19 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
 @media (orientation:portrait),(max-aspect-ratio:5/4){
   :root{--t-no:clamp(28px,min(8.5vw,5.6vh),68px);--t-name:clamp(15px,min(4.4vw,2.9vh),32px);--t-btn:clamp(17px,min(4.8vw,3.1vh),32px);--t-ttl:clamp(14px,min(4.2vw,2.7vh),26px);--t-sm:clamp(12px,min(3.3vw,2vh),17px);--btn:clamp(44px,min(12vw,7.4vh),84px);--ball:min(44vw,29vh);--qr:min(36vw,23vh)}
   .info{align-items:flex-start}
+  /* stage takes the free height; board rows stay short */
+  main{grid-template-rows:minmax(0,1fr) auto auto}
+  #stage{container:stage / size}
+  .ball{width:min(56cqw,100cqh)}
+  .ball .q{font-size:calc(min(56cqw,100cqh) * .3)}
+  .board{grid-template-rows:repeat(5,auto)}
+  .chip{aspect-ratio:4/5}
+  .line>.letter{height:auto;width:clamp(20px,6vw,34px);max-height:none;font-size:clamp(11px,3.2vw,16px)}
 }
 /* ---- landscape: three columns, board as 5 columns x 15 ---- */
 @media (orientation:landscape) and (min-aspect-ratio:5/4){
   main{grid-template-columns:minmax(0,.7fr) minmax(0,1.25fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"qr stage board"}
-  #stage{display:flex;flex-direction:column}
+  .stagein{display:flex;flex-direction:column}
   .ballbox{flex:1;min-height:0;width:100%;container-type:size}
   .ball{width:min(100cqw,100cqh)}
   .ball .q{font-size:min(30cqw,30cqh)}
@@ -93,6 +102,18 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
   .line>.letter{width:min(100%,40px);height:auto;margin:0 auto 3px}
 }
 @media (orientation:landscape) and (min-aspect-ratio:5/4) and (min-height:600px){ .chip b{display:block;position:absolute;left:3px;top:0;font-size:clamp(8px,1.2vmin,12px);color:var(--soft);font-weight:500} }
+/* tall stage card (phones, tablets upright): circle on top, controls in one row below */
+@container stage (max-aspect-ratio: 6/5){
+  .stagein{display:flex;flex-direction:column}
+  .ballbox{flex:1;min-height:0;width:100%;container-type:size}
+  .ball{width:min(100cqw,100cqh)}
+  .ball .q{font-size:min(30cqw,30cqh)}
+  .side{width:100%}
+  .call{flex-direction:row;align-items:baseline;justify-content:center;gap:.4em}
+  .ctrl{grid-template-columns:minmax(0,1fr) repeat(3,var(--btn))}
+  .draw{grid-column:auto}
+  .ib{min-height:var(--btn)}
+}
 .hidden{display:none!important}
 </style>
 </head>
@@ -100,6 +121,7 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
 <main>
   <section class="card" id="stage">
     <div class="win hidden" id="win"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span id="winText"></span></div>
+    <div class="stagein">
     <div class="ballbox"><div class="ball" id="ball"><div class="q">?</div></div></div>
     <div class="side">
       <div class="call"><span class="callno" id="callNo">พร้อมเล่น</span><span class="callname" id="callName"></span></div>
@@ -110,6 +132,7 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
         <button class="ib" id="newGameBtn" aria-label="เริ่มเกมใหม่" title="เริ่มเกมใหม่"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
       </div>
       <p class="count">ออกแล้ว <b id="drawnCount">0</b> / 75</p>
+    </div>
     </div>
   </section>
 
@@ -148,6 +171,8 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
 <script>
 {
 const B = BINGO, $ = id => document.getElementById(id);
+const setH = () => document.documentElement.style.setProperty("--app-h", (window.visualViewport ? visualViewport.height : innerHeight) + "px");
+setH(); addEventListener("resize", setH); window.visualViewport && visualViewport.addEventListener("resize", setH);
 
 let state = B.store.get("bbh-state") || { round: B.rid(), drawn: [], winners: [] };
 const players = {};
