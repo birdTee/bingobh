@@ -249,45 +249,65 @@ const conns = new Set();
 const payload = () => ({ t: "state", round: state.round, drawn: state.drawn, winners: state.winners });
 function broadcast() { const m = payload(); conns.forEach(c => { try { if (c.open) c.send(m); } catch (e) {} }); }
 let hostId = B.store.get("bbh-host-id") || ("bingobh-" + B.rid(10));
-let peer;
+let peer, takenTries = 0, opening = false;
 function setConn(t, cls) { $("conn").textContent = t; $("conn").className = "conn " + cls; }
+function showQR(id) {
+  const url = location.origin + location.pathname.replace(/index\.html$/, "").replace(/\/?$/, "/") + "play#" + id;
+  const q = qrcode(0, "M"); q.addData(url); q.make();
+  $("qr").innerHTML = q.createSvgTag({ scalable: true, margin: 1 });
+  $("link").textContent = url.replace(/^https?:\/\//, "");
+}
+function onConnection(conn) {
+  conn.on("open", () => { conns.add(conn); conn.send(payload()); });
+  conn.on("data", msg => {
+    if (!msg || typeof msg !== "object" || typeof msg.pid !== "string" || msg.pid.length > 40) return;
+    if (msg.t !== "hello" && msg.t !== "update") return;
+    const prev = players[msg.pid] || {};
+    const marks = Array.isArray(msg.marks) ? msg.marks.slice(0, 25) : [];
+    const won = !!B.lineOf(marks);
+    const isNew = !players[msg.pid];
+    players[msg.pid] = {
+      nick: typeof msg.nick === "string" ? msg.nick.slice(0, 20) : "",
+      round: msg.round, card: msg.card, marks,
+      at: won && !prev.won ? Date.now() : prev.at, won, conn, online: true
+    };
+    if (msg.t === "hello") conn.send(payload());
+    if (isNew) tone(1200, 0, .08);
+    renderPlayers(); checkWinners();
+  });
+  const gone = () => { conns.delete(conn); for (const k in players) if (players[k].conn === conn) players[k].online = false; renderPlayers(); };
+  conn.on("close", gone); conn.on("error", gone);
+}
 function openRoom() {
+  if (opening) return; opening = true;
   B.store.set("bbh-host-id", hostId);
+  showQR(hostId);
+  try { peer && peer.destroy(); } catch (e) {}
   peer = new Peer(hostId, B.PEER_OPTS);
-  peer.on("open", id => {
-    setConn("ห้องเปิดแล้ว", "ok");
-    const url = location.origin + location.pathname.replace(/index\.html$/, "").replace(/\/?$/, "/") + "play#" + id;
-    const q = qrcode(0, "M"); q.addData(url); q.make();
-    $("qr").innerHTML = q.createSvgTag({ scalable: true, margin: 1 });
-    $("link").textContent = url.replace(/^https?:\/\//, "");
-  });
-  peer.on("connection", conn => {
-    conn.on("open", () => { conns.add(conn); conn.send(payload()); });
-    conn.on("data", msg => {
-      if (!msg || typeof msg !== "object" || typeof msg.pid !== "string" || msg.pid.length > 40) return;
-      if (msg.t !== "hello" && msg.t !== "update") return;
-      const prev = players[msg.pid] || {};
-      const marks = Array.isArray(msg.marks) ? msg.marks.slice(0, 25) : [];
-      const won = !!B.lineOf(marks);
-      const isNew = !players[msg.pid];
-      players[msg.pid] = {
-        nick: typeof msg.nick === "string" ? msg.nick.slice(0, 20) : "",
-        round: msg.round, card: msg.card, marks,
-        at: won && !prev.won ? Date.now() : prev.at, won, conn, online: true
-      };
-      if (msg.t === "hello") conn.send(payload());
-      if (isNew) tone(1200, 0, .08);
-      renderPlayers(); checkWinners();
-    });
-    const gone = () => { conns.delete(conn); for (const k in players) if (players[k].conn === conn) players[k].online = false; renderPlayers(); };
-    conn.on("close", gone); conn.on("error", gone);
-  });
-  peer.on("disconnected", () => { setConn("หลุด กำลังต่อใหม่…", "bad"); setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 2000); });
+  peer.on("open", id => { opening = false; takenTries = 0; setConn("ห้องเปิดแล้ว", "ok"); showQR(id); });
+  peer.on("connection", onConnection);
+  peer.on("disconnected", () => { setConn("หลุด กำลังต่อใหม่…", "bad"); });
+  peer.on("close", () => { opening = false; });
   peer.on("error", e => {
-    if (e.type === "unavailable-id") { setConn("มีหน้าโฮสต์เปิดอยู่แล้ว…", "bad"); setTimeout(() => { try { peer.destroy(); } catch (x) {} openRoom(); }, 4000); }
-    else if (e.type === "network" || e.type === "server-error" || e.type === "socket-error") setConn("ต่อเซิร์ฟเวอร์ไม่ได้ กำลังลองใหม่…", "bad");
+    opening = false;
+    if (e.type === "unavailable-id") {
+      // the old page's room id is still held by the server: wait, then take a new id
+      takenTries++;
+      setConn("กำลังเปิดห้อง…", "bad");
+      if (takenTries >= 2) { hostId = "bingobh-" + B.rid(10); takenTries = 0; }
+      try { peer.destroy(); } catch (x) {}
+    } else if (e.type !== "peer-unavailable") setConn("หลุด กำลังต่อใหม่…", "bad");
   });
 }
+// keep the room alive: reconnect whenever the link to the server drops
+function keepAlive() {
+  if (!window.Peer || opening) return;
+  if (!peer || peer.destroyed) openRoom();
+  else if (peer.disconnected) { try { peer.reconnect(); } catch (e) { openRoom(); } }
+}
+setInterval(keepAlive, 3000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) keepAlive(); });
+addEventListener("online", keepAlive);
 render();
 if (window.Peer) openRoom(); else setConn("โหลดระบบเชื่อมต่อไม่ได้", "bad");
 }
