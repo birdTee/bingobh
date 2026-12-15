@@ -11,119 +11,117 @@
 <link rel="stylesheet" href="style.css">
 <style>
 html,body{height:100%}
-body{height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header .wrap{max-width:none;padding:6px 12px;gap:10px;flex-wrap:nowrap}
-.logo{display:flex;gap:2px;align-items:center;flex:none}
-.logo img{width:clamp(26px,4.2vh,40px);height:auto}
-h1{font-size:clamp(18px,3.2vh,30px);white-space:nowrap}
-.win{display:flex;align-items:center;gap:6px;background:var(--gold);color:#3a2300;font-weight:700;border-radius:99px;padding:2px 14px 2px 4px;font-size:clamp(14px,2.4vh,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;animation:pop .5s}
-.win img{width:clamp(24px,4vh,38px)}
-.conn{flex:none;white-space:nowrap}
-main{display:grid;gap:10px;padding:10px;min-height:0;
-  grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
-  grid-template-areas:"qr stage board"}
-.card{background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--deep);min-height:0;min-width:0;overflow:hidden;padding:clamp(8px,1.6vh,16px);display:flex;flex-direction:column;gap:clamp(4px,1vh,10px)}
-.fill{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
-/* QR */
-#qrCard{grid-area:qr;text-align:center}
-.ttl{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:clamp(14px,2.6vh,24px);line-height:1.1;margin:0}
-.ttl img{width:clamp(22px,4vh,40px)}
-.qr{width:min(100cqw,100cqh);aspect-ratio:1;background:#fff;border-radius:14px;padding:4%;display:grid;place-items:center}
+body{height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+:root{--gap:clamp(6px,1.4vmin,14px);--t-no:clamp(26px,6.5vmin,68px);--t-name:clamp(15px,3.2vmin,32px);--t-btn:clamp(17px,3.4vmin,32px);--t-ttl:clamp(14px,2.4vmin,24px);--t-sm:clamp(11px,1.6vmin,15px);--btn:clamp(42px,7.5vmin,78px)}
+main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"stage" "qr" "board"}
+.card{background:var(--card);color:var(--ink);border-radius:clamp(14px,2.2vmin,22px);box-shadow:0 4px 0 var(--deep);min-height:0;min-width:0;overflow:hidden;padding:var(--gap);position:relative}
+/* ---- stage ---- */
+#stage{grid-area:stage;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--gap);align-items:center}
+.ballbox{display:grid;place-items:center}
+.ball{width:var(--ball,min(42vw,27vh));aspect-ratio:1;border:0;border-radius:0;background:url(ui/ring.webp) center/100% 100% no-repeat;position:relative}
+.ball img{width:70%;height:70%}
+.ball .q{font-size:calc(var(--ball,min(42vw,27vh)) * .3)}
+.side{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+.call{display:flex;flex-direction:column;align-items:center;line-height:1.05;text-align:center}
+.callno{font-size:var(--t-no);font-weight:700;white-space:nowrap}
+.callno span{color:var(--bg)}
+.callname{font-size:var(--t-name);color:var(--soft);min-height:1.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--gap)*.8)}
+.draw{grid-column:1/-1;background:var(--bg);color:#fff;font-size:var(--t-btn);font-weight:700;min-height:var(--btn);box-shadow:0 4px 0 var(--deep);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 10px;transition:transform .08s}
+.draw img{height:calc(var(--btn) * .62)}
+.draw:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+.ib{background:var(--row);padding:0;min-height:calc(var(--btn) * .8);display:grid;place-items:center;box-shadow:0 3px 0 var(--line)}
+.ib img{height:calc(var(--btn) * .55)}
+.ib.off img{opacity:.35}
+.count{font-size:var(--t-sm);color:var(--soft);margin:0;text-align:center}
+.win{position:absolute;left:50%;top:var(--gap);transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;background:var(--gold);color:#3a2300;font-weight:700;border-radius:99px;padding:2px 14px 2px 4px;font-size:var(--t-ttl);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.win img{height:1.6em}
+/* ---- qr ---- */
+#qrCard{grid-area:qr;display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--gap);align-items:center}
+.qrbox{display:grid;place-items:center}
+.qr{width:var(--qr,min(34vw,22vh));aspect-ratio:1;background:#fff;border-radius:10px;padding:3%;display:grid;place-items:center}
 .qr svg{width:100%;height:100%}
-.link{font-size:clamp(10px,1.4vh,13px);color:var(--soft);word-break:break-all;line-height:1.2}
-.prow{display:flex;align-items:center;gap:6px;justify-content:center;font-weight:700;font-size:clamp(13px,2vh,18px)}
-.prow img{width:clamp(20px,3.4vh,32px)}
-.players{display:flex;gap:4px;overflow:hidden;flex-wrap:wrap;justify-content:center;max-height:clamp(26px,9vh,90px)}
-.pl{display:flex;align-items:center;gap:4px;padding:1px 10px;border-radius:99px;background:var(--row);font-size:clamp(11px,1.6vh,14px);white-space:nowrap}
+.info{display:flex;flex-direction:column;gap:calc(var(--gap)*.7);min-width:0}
+.ttl{display:flex;align-items:center;gap:6px;font-weight:700;font-size:var(--t-ttl);line-height:1.15;margin:0}
+.ttl img{height:1.7em}
+.conn{margin-left:0;align-self:flex-start;font-size:var(--t-sm);background:var(--row);color:var(--ink);padding:3px 10px;border-radius:99px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.conn::before{content:"";display:inline-block;width:.7em;height:.7em;border-radius:50%;background:#aaa;margin-right:6px}
+.conn.ok::before{background:#22b864}.conn.bad::before{background:#e5484d}
+.prow{display:flex;align-items:center;gap:6px;font-weight:700;font-size:var(--t-sm)}
+.prow img{height:1.8em}
+.players{display:flex;gap:4px;flex-wrap:wrap;overflow:hidden;max-height:calc(var(--t-sm) * 4.4)}
+.pl{display:flex;align-items:center;gap:4px;padding:1px 8px;border-radius:99px;background:var(--row);font-size:var(--t-sm);white-space:nowrap}
 .pl i{font-style:normal;color:var(--soft)}
 .pl.off{opacity:.45}.pl.win{background:var(--gold);color:#3a2300;font-weight:700}.pl.bad{background:#ffd6d6;color:#8a0f1e}
-/* Stage */
-#stage{grid-area:stage;text-align:center}
-.ball{width:min(100cqw,100cqh);border:0;background:url(ui/ring.webp) center/100% 100% no-repeat,radial-gradient(circle,#fff 0 40%,#ffe6a3 66%,transparent 67%);border-radius:0;position:relative}
-.ball img{width:70%;height:70%}
-.ball .q{font-size:min(30cqw,30cqh)}
-.call{display:flex;align-items:baseline;justify-content:center;gap:10px;line-height:1}
-.callno{font-size:clamp(24px,min(6vh,7vw),60px);white-space:nowrap;font-weight:700}
-.callno span{color:var(--bg)}
-.callname{font-size:clamp(16px,3.4vh,32px);color:var(--soft)}
-.ctrl{display:flex;gap:8px;align-items:stretch}
-.draw{flex:1;white-space:nowrap;background:var(--bg);color:#fff;font-size:clamp(18px,3.6vh,32px);font-weight:700;min-height:clamp(48px,9vh,84px);box-shadow:0 5px 0 var(--deep);display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .08s}
-.draw img{height:70%;max-height:58px}
-.draw:active{transform:translateY(3px);box-shadow:0 2px 0 var(--deep)}
-.ib{background:var(--row);padding:0;width:clamp(44px,min(9vh,8vw),84px);flex:none;display:grid;place-items:center;box-shadow:0 5px 0 var(--line)}
-.ib img{width:62%}
-.ib.off img{opacity:.35}
-.count{font-size:clamp(12px,1.8vh,16px);color:var(--soft);margin:0}
-/* Board */
-#boardCard{grid-area:board;padding:clamp(6px,1.2vh,12px)}
-.board{flex:1;min-height:0;display:grid;gap:4px;grid-template-columns:repeat(5,minmax(0,1fr))}
-.line{display:grid;gap:3px;grid-template-rows:auto repeat(15,minmax(0,1fr));min-height:0;min-width:0}
-.line>img{width:min(100%,44px);margin:0 auto;aspect-ratio:1}
-.chip{position:relative;border-radius:8px;background:var(--chip);display:grid;place-items:center;min-height:0;min-width:0;overflow:hidden}
+.link{font-size:calc(var(--t-sm) * .85);color:var(--soft);word-break:break-all;line-height:1.2}
+/* ---- board: 5 rows x 15 ---- */
+#boardCard{grid-area:board;display:flex}
+.board{flex:1;min-height:0;display:grid;gap:3px;grid-template-rows:repeat(5,minmax(0,1fr))}
+.line{display:grid;gap:3px;grid-template-columns:auto repeat(15,minmax(0,1fr));min-height:0;min-width:0;align-items:stretch}
+.line>img{height:100%;max-height:52px;width:auto;aspect-ratio:1;align-self:center;margin-right:2px}
+.chip{position:relative;border-radius:6px;background:var(--chip);display:grid;place-items:center;min-height:0;min-width:0;overflow:hidden}
 .chip img{height:100%;width:100%;object-fit:contain;filter:grayscale(1);opacity:.25}
-.chip b{position:absolute;left:3px;top:0;font-size:clamp(8px,1.3vh,12px);color:var(--soft);font-weight:500}
+.chip b{display:none}
 .chip.on{background:var(--chipOn)}
 .chip.on img{filter:none;opacity:1}
 .chip.last{outline:3px solid var(--bg);outline-offset:-3px}
-/* portrait: stage+qr on top, board as 5 rows of 15 */
-@media (orientation:portrait),(max-aspect-ratio:1/1){
-  main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"stage qr" "board board"}
-  .board{grid-template-columns:none;grid-template-rows:repeat(5,minmax(0,1fr))}
-  .line{grid-template-rows:none;grid-template-columns:auto repeat(15,minmax(0,1fr));align-items:stretch}
-  .line>img{width:auto;height:100%;max-height:44px;align-self:center}
-  .chip b{display:none}
-  .callname{display:block}
-  .call{flex-direction:column;align-items:center;gap:2px}
+@media (orientation:portrait),(max-aspect-ratio:5/4){
+  :root{--t-no:clamp(28px,min(8.5vw,5.6vh),68px);--t-name:clamp(15px,min(4.4vw,2.9vh),32px);--t-btn:clamp(17px,min(4.8vw,3.1vh),32px);--t-ttl:clamp(14px,min(4.2vw,2.7vh),26px);--t-sm:clamp(12px,min(3.3vw,2vh),17px);--btn:clamp(44px,min(12vw,7.4vh),84px);--ball:min(44vw,29vh);--qr:min(36vw,23vh)}
+  .info{align-items:flex-start}
 }
-@media (max-height:520px){.chip b{display:none}}
-@media (max-width:560px) and (orientation:portrait){
-  h1{display:none}
-  .conn{font-size:0;padding:6px}.conn::before{margin:0}
-  main{gap:8px;padding:8px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1fr);grid-template-areas:"stage" "qr" "board"}
-  #stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"ball call" "ball ctrl" "ball count";align-items:center;column-gap:10px}
-  #stage .fill{grid-area:ball;height:100%}
-  .call{grid-area:call}.ctrl{grid-area:ctrl;flex-wrap:wrap;gap:6px}.count{grid-area:count}
-  .draw{flex-basis:100%;min-height:52px}
-  .draw img{display:block;height:32px}
-  .ib{flex:1;width:auto;min-height:44px;box-shadow:0 3px 0 var(--line)}
-  .ib img{width:30px}
-  #qrCard{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"fill ttl" "fill prow" "fill players";align-items:start;column-gap:12px;text-align:start}
-  #qrCard .fill{grid-area:fill;height:100%;aspect-ratio:1}
-  #qrCard .ttl{grid-area:ttl;justify-content:flex-start}
-  #qrCard .prow{grid-area:prow;justify-content:flex-start}
-  #qrCard .players{grid-area:players;justify-content:flex-start;max-height:100%}
-  .link{display:none}
+/* ---- landscape: three columns, board as 5 columns x 15 ---- */
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  main{grid-template-columns:minmax(0,.7fr) minmax(0,1.25fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"qr stage board"}
+  #stage{display:flex;flex-direction:column}
+  .ballbox{flex:1;min-height:0;width:100%;container-type:size}
+  .ball{width:min(100cqw,100cqh)}
+  .ball .q{font-size:min(30cqw,30cqh)}
+  .side{width:100%}
+  .ctrl{grid-template-columns:minmax(0,1fr) repeat(3,var(--btn))}
+  .draw{grid-column:auto}
+  .ib{min-height:var(--btn)}
+  .call{flex-direction:row;justify-content:center;align-items:baseline;gap:.4em}
+  #qrCard{display:flex;flex-direction:column;align-items:stretch;justify-content:center}
+  .qrbox{flex:0 1 auto;width:100%;aspect-ratio:1;min-height:0;container-type:size}
+  .qr{width:min(100cqw,100cqh)}
+  .ttl{justify-content:center}
+  .info{align-items:center;text-align:center}
+  .conn{align-self:center}
+  .players{justify-content:center}
+  .board{grid-template-rows:none;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .line{grid-template-columns:none;grid-template-rows:auto repeat(15,minmax(0,1fr))}
+  .line>img{width:min(100%,46px);height:auto;margin:0 auto 2px}
 }
+@media (orientation:landscape) and (min-aspect-ratio:5/4) and (min-height:600px){ .chip b{display:block;position:absolute;left:3px;top:0;font-size:clamp(8px,1.2vmin,12px);color:var(--soft);font-weight:500} }
 .hidden{display:none!important}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="logo" aria-hidden="true"><img src="ui/b.webp" alt=""><img src="ui/i.webp" alt=""><img src="ui/n.webp" alt=""><img src="ui/g.webp" alt=""><img src="ui/o.webp" alt=""></div>
-  <h1>คาแรคเตอร์</h1>
-  <div class="win hidden" id="win"><img src="ui/trophy.webp" alt=""><span id="winText"></span></div>
-  <span class="conn" id="conn">กำลังเปิดห้อง…</span>
-</div></header>
-
 <main>
-  <section class="card" id="qrCard">
-    <p class="ttl"><img src="ui/scanqr.webp" alt="">สแกนเพื่อเล่น</p>
-    <div class="fill"><div class="qr" id="qr"><span class="hint">กำลังสร้าง QR…</span></div></div>
-    <div class="link" id="link"></div>
-    <div class="prow"><img src="ui/people.webp" alt="">ผู้เล่น <span id="pCount">0</span> คน</div>
-    <div class="players" id="players"></div>
+  <section class="card" id="stage">
+    <div class="win hidden" id="win"><img src="ui/trophy.webp" alt=""><span id="winText"></span></div>
+    <div class="ballbox"><div class="ball" id="ball"><div class="q">?</div></div></div>
+    <div class="side">
+      <div class="call"><span class="callno" id="callNo">พร้อมเล่น</span><span class="callname" id="callName"></span></div>
+      <div class="ctrl">
+        <button class="draw" id="drawBtn"><img src="ui/dice.webp" alt=""><span id="drawTxt">สุ่มภาพ</span></button>
+        <button class="ib" id="soundBtn" aria-label="เปิดปิดเสียง" title="เสียง"><img src="ui/speaker.webp" alt=""></button>
+        <button class="ib" id="fsBtn" aria-label="เต็มจอ" title="เต็มจอ"><img src="ui/fullscreen.webp" alt=""></button>
+        <button class="ib" id="newGameBtn" aria-label="เริ่มเกมใหม่" title="เริ่มเกมใหม่"><img src="ui/refresh.webp" alt=""></button>
+      </div>
+      <p class="count">ออกแล้ว <b id="drawnCount">0</b> / 75</p>
+    </div>
   </section>
 
-  <section class="card" id="stage">
-    <div class="fill"><div class="ball" id="ball"><div class="q">?</div></div></div>
-    <div class="call"><span class="callno" id="callNo">พร้อมเล่น</span><span class="callname" id="callName"></span></div>
-    <div class="ctrl">
-      <button class="draw" id="drawBtn"><img src="ui/dice.webp" alt=""><span id="drawTxt">สุ่มภาพ</span></button>
-      <button class="ib" id="soundBtn" aria-label="เปิดปิดเสียง" title="เสียง"><img src="ui/speaker.webp" alt=""></button>
-      <button class="ib" id="fsBtn" aria-label="เต็มจอ" title="เต็มจอ"><img src="ui/fullscreen.webp" alt=""></button>
-      <button class="ib" id="newGameBtn" aria-label="เริ่มเกมใหม่" title="เริ่มเกมใหม่"><img src="ui/refresh.webp" alt=""></button>
+  <section class="card" id="qrCard">
+    <div class="qrbox"><div class="qr" id="qr"><span class="hint">กำลังสร้าง QR…</span></div></div>
+    <div class="info">
+      <p class="ttl"><img src="ui/scanqr.webp" alt="">สแกนเพื่อเล่น</p>
+      <span class="conn" id="conn">กำลังเปิดห้อง…</span>
+      <div class="prow"><img src="ui/people.webp" alt="">ผู้เล่น <span id="pCount">0</span> คน</div>
+      <div class="players" id="players"></div>
+      <div class="link" id="link"></div>
     </div>
-    <p class="count">ออกแล้ว <b id="drawnCount">0</b> / 75</p>
   </section>
 
   <section class="card" id="boardCard">
@@ -284,7 +282,7 @@ function openRoom() {
   showQR(hostId);
   try { peer && peer.destroy(); } catch (e) {}
   peer = new Peer(hostId, B.PEER_OPTS);
-  peer.on("open", id => { opening = false; takenTries = 0; setConn("ห้องเปิดแล้ว", "ok"); showQR(id); });
+  peer.on("open", id => { opening = false; takenTries = 0; setConn("ออนไลน์", "ok"); showQR(id); });
   peer.on("connection", onConnection);
   peer.on("disconnected", () => { setConn("หลุด กำลังต่อใหม่…", "bad"); });
   peer.on("close", () => { opening = false; });
