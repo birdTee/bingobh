@@ -2,86 +2,143 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>บิงโกคาแรคเตอร์ · โฮสต์</title>
 <meta name="description" content="เกมบิงโกคาแรคเตอร์ 75 ตัว หน้าโฮสต์สำหรับสุ่มภาพ ผู้เล่นสแกน QR เพื่อเข้าร่วม">
+<link rel="icon" href="ui/coin.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-.layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:20px;align-items:stretch}
-@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
-.qrbox{text-align:center;display:flex;flex-direction:column;gap:10px}
-.qr{background:#fff;border-radius:18px;padding:14px;width:min(100%,420px);margin:0 auto;aspect-ratio:1;display:grid;place-items:center}
+html,body{height:100%}
+body{height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header .wrap{max-width:none;padding:6px 12px;gap:10px;flex-wrap:nowrap}
+.logo{display:flex;gap:2px;align-items:center;flex:none}
+.logo img{width:clamp(26px,4.2vh,40px);height:auto}
+h1{font-size:clamp(18px,3.2vh,30px);white-space:nowrap}
+.win{display:flex;align-items:center;gap:6px;background:var(--gold);color:#3a2300;font-weight:700;border-radius:99px;padding:2px 14px 2px 4px;font-size:clamp(14px,2.4vh,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;animation:pop .5s}
+.win img{width:clamp(24px,4vh,38px)}
+.conn{flex:none;white-space:nowrap}
+main{display:grid;gap:10px;padding:10px;min-height:0;
+  grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  grid-template-areas:"qr stage board"}
+.card{background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--deep);min-height:0;min-width:0;overflow:hidden;padding:clamp(8px,1.6vh,16px);display:flex;flex-direction:column;gap:clamp(4px,1vh,10px)}
+.fill{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+/* QR */
+#qrCard{grid-area:qr;text-align:center}
+.ttl{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:clamp(14px,2.6vh,24px);line-height:1.1;margin:0}
+.ttl img{width:clamp(22px,4vh,40px)}
+.qr{width:min(100cqw,100cqh);aspect-ratio:1;background:#fff;border-radius:14px;padding:4%;display:grid;place-items:center}
 .qr svg{width:100%;height:100%}
-.qrbox .big{font-size:clamp(22px,3vw,30px);font-weight:700;margin:0;line-height:1.2}
-.link{font-size:14px;word-break:break-all;color:var(--soft)}
-.players{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.pl{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--row);font-size:15px}
-.pl i{font-style:normal;font-size:12px;color:var(--soft)}
-.pl.off{opacity:.45}
-.pl.win{background:var(--gold);color:#3a2300;font-weight:700}
-.pl.bad{background:#ffd6d6;color:#8a0f1e}
-.stage{text-align:center;display:flex;flex-direction:column;justify-content:center}
-.stage .ball{width:min(100%,420px)}
-.callno{font-size:clamp(34px,6vw,64px);font-weight:700;line-height:1.05;margin:12px 0 0}
+.link{font-size:clamp(10px,1.4vh,13px);color:var(--soft);word-break:break-all;line-height:1.2}
+.prow{display:flex;align-items:center;gap:6px;justify-content:center;font-weight:700;font-size:clamp(13px,2vh,18px)}
+.prow img{width:clamp(20px,3.4vh,32px)}
+.players{display:flex;gap:4px;overflow:hidden;flex-wrap:wrap;justify-content:center;max-height:clamp(26px,9vh,90px)}
+.pl{display:flex;align-items:center;gap:4px;padding:1px 10px;border-radius:99px;background:var(--row);font-size:clamp(11px,1.6vh,14px);white-space:nowrap}
+.pl i{font-style:normal;color:var(--soft)}
+.pl.off{opacity:.45}.pl.win{background:var(--gold);color:#3a2300;font-weight:700}.pl.bad{background:#ffd6d6;color:#8a0f1e}
+/* Stage */
+#stage{grid-area:stage;text-align:center}
+.ball{width:min(100cqw,100cqh);border:0;background:url(ui/ring.webp) center/100% 100% no-repeat,radial-gradient(circle,#fff 0 40%,#ffe6a3 66%,transparent 67%);border-radius:0;position:relative}
+.ball img{width:64%;height:64%}
+.ball .q{font-size:min(30cqw,30cqh)}
+.call{display:flex;align-items:baseline;justify-content:center;gap:10px;line-height:1}
+.callno{font-size:clamp(24px,min(6vh,7vw),60px);white-space:nowrap;font-weight:700}
 .callno span{color:var(--bg)}
-.callname{font-size:clamp(22px,3vw,32px);color:var(--soft);min-height:1.4em}
-.draw{background:var(--bg);color:#fff;font-size:28px;font-weight:700;width:100%;min-height:76px;margin-top:14px;box-shadow:0 6px 0 var(--deep);transition:transform .08s}
-.draw:active{transform:translateY(4px);box-shadow:0 2px 0 var(--deep)}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;color:var(--soft)}
-.meta div{display:flex;gap:8px;flex-wrap:wrap}
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:20px}
-.col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}
-.hd{grid-column:1/-1;background:var(--bg);color:#fff;font-weight:700;text-align:center;border-radius:10px;font-size:22px}
-.chip{display:flex;flex-direction:column;align-items:center;border-radius:10px;padding:3px;background:var(--chip);opacity:.33;font-size:12px;line-height:1.1}
-.chip img{width:100%;aspect-ratio:1;object-fit:contain}
-.chip.on{opacity:1;background:var(--chipOn)}
-.chip.last{outline:3px solid var(--bg)}
+.callname{font-size:clamp(16px,3.4vh,32px);color:var(--soft)}
+.ctrl{display:flex;gap:8px;align-items:stretch}
+.draw{flex:1;white-space:nowrap;background:var(--bg);color:#fff;font-size:clamp(18px,3.6vh,32px);font-weight:700;min-height:clamp(48px,9vh,84px);box-shadow:0 5px 0 var(--deep);display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .08s}
+.draw img{height:70%;max-height:58px}
+.draw:active{transform:translateY(3px);box-shadow:0 2px 0 var(--deep)}
+.ib{background:var(--row);padding:0;width:clamp(44px,min(9vh,8vw),84px);flex:none;display:grid;place-items:center;box-shadow:0 5px 0 var(--line)}
+.ib img{width:62%}
+.ib.off img{opacity:.35}
+.count{font-size:clamp(12px,1.8vh,16px);color:var(--soft);margin:0}
+/* Board */
+#boardCard{grid-area:board;padding:clamp(6px,1.2vh,12px)}
+.board{flex:1;min-height:0;display:grid;gap:4px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.line{display:grid;gap:3px;grid-template-rows:auto repeat(15,minmax(0,1fr));min-height:0;min-width:0}
+.line>img{width:min(100%,44px);margin:0 auto;aspect-ratio:1}
+.chip{position:relative;border-radius:8px;background:var(--chip);display:grid;place-items:center;min-height:0;min-width:0;overflow:hidden}
+.chip img{height:100%;width:100%;object-fit:contain;filter:grayscale(1);opacity:.25}
+.chip b{position:absolute;left:3px;top:0;font-size:clamp(8px,1.3vh,12px);color:var(--soft);font-weight:500}
+.chip.on{background:var(--chipOn)}
+.chip.on img{filter:none;opacity:1}
+.chip.last{outline:3px solid var(--bg);outline-offset:-3px}
+/* portrait: stage+qr on top, board as 5 rows of 15 */
+@media (orientation:portrait),(max-aspect-ratio:1/1){
+  main{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"stage qr" "board board"}
+  .board{grid-template-columns:none;grid-template-rows:repeat(5,minmax(0,1fr))}
+  .line{grid-template-rows:none;grid-template-columns:auto repeat(15,minmax(0,1fr));align-items:stretch}
+  .line>img{width:auto;height:100%;max-height:44px;align-self:center}
+  .chip b{display:none}
+  .callname{display:block}
+  .call{flex-direction:column;align-items:center;gap:2px}
+}
+@media (max-height:520px){.chip b{display:none}}
+@media (max-width:560px) and (orientation:portrait){
+  h1{display:none}
+  .conn{font-size:0;padding:6px}.conn::before{margin:0}
+  main{gap:8px;padding:8px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.15fr) minmax(0,.85fr) minmax(0,1fr);grid-template-areas:"stage" "qr" "board"}
+  #stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"ball call" "ball ctrl" "ball count";align-items:center;column-gap:10px}
+  #stage .fill{grid-area:ball;height:100%}
+  .call{grid-area:call}.ctrl{grid-area:ctrl;flex-wrap:wrap;gap:6px}.count{grid-area:count}
+  .draw{flex-basis:100%;min-height:52px}
+  .draw img{display:block;height:32px}
+  .ib{flex:1;width:auto;min-height:44px;box-shadow:0 3px 0 var(--line)}
+  .ib img{width:30px}
+  #qrCard{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"fill ttl" "fill prow" "fill players";align-items:start;column-gap:12px;text-align:start}
+  #qrCard .fill{grid-area:fill;height:100%;aspect-ratio:1}
+  #qrCard .ttl{grid-area:ttl;justify-content:flex-start}
+  #qrCard .prow{grid-area:prow;justify-content:flex-start}
+  #qrCard .players{grid-area:players;justify-content:flex-start;max-height:100%}
+  .link{display:none}
+}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <h1>บิงโก<b>คาแรคเตอร์</b></h1>
+  <div class="logo" aria-hidden="true"><img src="ui/b.webp" alt=""><img src="ui/i.webp" alt=""><img src="ui/n.webp" alt=""><img src="ui/g.webp" alt=""><img src="ui/o.webp" alt=""></div>
+  <h1>คาแรคเตอร์</h1>
+  <div class="win hidden" id="win"><img src="ui/trophy.webp" alt=""><span id="winText"></span></div>
   <span class="conn" id="conn">กำลังเปิดห้อง…</span>
 </div></header>
-<div class="banner hide" id="winBanner"></div>
 
-<main class="wrap">
-  <div class="layout">
-    <section class="panel qrbox">
-      <p class="big">สแกนเพื่อเข้าร่วม</p>
-      <div class="qr" id="qr"><span class="hint">กำลังสร้าง QR…</span></div>
-      <div class="link" id="link"></div>
-      <h2 style="margin:6px 0 0">ผู้เล่น <span id="pCount">0</span> คน</h2>
-      <div class="players" id="players"></div>
-      <p class="hint" id="pHint">ยังไม่มีผู้เล่นเข้าห้อง</p>
-    </section>
+<main>
+  <section class="card" id="qrCard">
+    <p class="ttl"><img src="ui/scanqr.webp" alt="">สแกนเพื่อเล่น</p>
+    <div class="fill"><div class="qr" id="qr"><span class="hint">กำลังสร้าง QR…</span></div></div>
+    <div class="link" id="link"></div>
+    <div class="prow"><img src="ui/people.webp" alt="">ผู้เล่น <span id="pCount">0</span> คน</div>
+    <div class="players" id="players"></div>
+  </section>
 
-    <section class="panel stage">
-      <div class="ball" id="ball"><div class="q">?</div></div>
-      <p class="callno" id="callNo">กดสุ่มได้เลย</p>
-      <div class="callname" id="callName"></div>
-      <button class="draw" id="drawBtn">สุ่มภาพ</button>
-      <div class="meta">
-        <span>ออกแล้ว <b id="drawnCount">0</b> / 75</span>
-        <div><button class="ghost" id="fsBtn">เต็มจอ</button><button class="ghost" id="newGameBtn">เริ่มเกมใหม่</button></div>
-      </div>
-    </section>
-  </div>
+  <section class="card" id="stage">
+    <div class="fill"><div class="ball" id="ball"><div class="q">?</div></div></div>
+    <div class="call"><span class="callno" id="callNo">พร้อมเล่น</span><span class="callname" id="callName"></span></div>
+    <div class="ctrl">
+      <button class="draw" id="drawBtn"><img src="ui/dice.webp" alt=""><span id="drawTxt">สุ่มภาพ</span></button>
+      <button class="ib" id="soundBtn" aria-label="เปิดปิดเสียง" title="เสียง"><img src="ui/speaker.webp" alt=""></button>
+      <button class="ib" id="fsBtn" aria-label="เต็มจอ" title="เต็มจอ"><img src="ui/fullscreen.webp" alt=""></button>
+      <button class="ib" id="newGameBtn" aria-label="เริ่มเกมใหม่" title="เริ่มเกมใหม่"><img src="ui/refresh.webp" alt=""></button>
+    </div>
+    <p class="count">ออกแล้ว <b id="drawnCount">0</b> / 75</p>
+  </section>
 
-  <section class="panel" style="margin-top:20px">
-    <h2>กระดานภาพที่ออกแล้ว</h2>
-    <div class="board" id="board" style="margin-top:0"></div>
+  <section class="card" id="boardCard">
+    <div class="board" id="board"></div>
   </section>
 </main>
 
 <div class="toast hide" id="toast"></div>
 <div class="over hide" id="over"><div class="box">
+  <img src="ui/trophy.webp" alt="" style="width:120px">
   <h3 id="overTitle">BINGO!</h3><p id="overText"></p>
   <button class="primary" id="overBtn">ตกลง</button>
 </div></div>
 <div class="over hide" id="confirm"><div class="box">
+  <img src="ui/refresh.webp" alt="" style="width:90px">
   <h3 style="font-size:30px;color:var(--ink)">เริ่มเกมใหม่?</h3>
   <p>ภาพที่สุ่มไปแล้วจะถูกล้าง และผู้เล่นทุกคนจะได้แผ่นใหม่อัตโนมัติ</p>
   <div style="display:flex;gap:10px;justify-content:center"><button class="ghost" id="cNo">ยกเลิก</button><button class="primary" id="cYes">เริ่มใหม่</button></div>
@@ -94,16 +151,22 @@
 {
 const B = BINGO, $ = id => document.getElementById(id);
 
-/* ---------- state ---------- */
 let state = B.store.get("bbh-state") || { round: B.rid(), drawn: [], winners: [] };
-const players = {}; // pid -> {nick, round, card, marks, at, conn, online}
+const players = {};
 const save = () => B.store.set("bbh-state", state);
 save();
 
-/* ---------- board ---------- */
-$("board").innerHTML = [0,1,2,3,4].map(c => `<div class="col"><div class="hd">${B.L[c]}</div>${
-  Array.from({ length: 15 }, (_, i) => { const n = c * 15 + i + 1; return `<div class="chip" id="chip${n}" title="${B.CH[n-1]}"><span>${n}</span></div>`; }).join("")}</div>`).join("");
+/* board: 5 lines (B I N G O), each with 15 chips */
+$("board").innerHTML = [0,1,2,3,4].map(c => `<div class="line"><img src="ui/${"bingo"[c]}.webp" alt="${B.L[c]}">${
+  Array.from({ length: 15 }, (_, i) => { const n = c * 15 + i + 1; return `<div class="chip" id="chip${n}" title="${n} ${B.CH[n-1]}"><b>${n}</b></div>`; }).join("")}</div>`).join("");
 for (let n = 1; n <= 75; n++) $("chip" + n).prepend(B.img(n));
+
+/* sound */
+let soundOn = B.store.get("bbh-sound") !== false, ac;
+function tone(f, t, d = .12) { if (!soundOn) return; try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.type = "triangle"; g.gain.setValueAtTime(.18, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + d); o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + d); } catch (e) {} }
+const sndBtn = () => $("soundBtn").classList.toggle("off", !soundOn);
+$("soundBtn").onclick = () => { soundOn = !soundOn; B.store.set("bbh-sound", soundOn); sndBtn(); tone(880, 0); };
+sndBtn();
 
 let spinning = false;
 function render() {
@@ -112,37 +175,32 @@ function render() {
   $("drawnCount").textContent = d.length;
   if (!spinning) {
     B.ball($("ball"), last);
-    $("callNo").innerHTML = last ? `<span>${B.letter(last)}</span> ${last}` : "กดสุ่มได้เลย";
+    $("callNo").innerHTML = last ? `<span>${B.letter(last)}</span> ${last}` : "พร้อมเล่น";
     $("callName").textContent = last ? B.CH[last - 1] : "";
   }
   $("drawBtn").disabled = d.length >= 75 || spinning;
-  $("drawBtn").textContent = d.length >= 75 ? "ภาพหมดแล้ว" : "สุ่มภาพ";
-  const w = state.winners, ban = $("winBanner");
-  if (w.length) {
-    ban.classList.remove("hide"); ban.textContent = "🏆 " + w[0].nick + " ชนะ!";
-    if (w.length > 1) { const s = document.createElement("small"); s.textContent = "บิงโกตามมา: " + w.slice(1).map(x => x.nick).join(", "); ban.append(s); }
-  } else ban.classList.add("hide");
+  $("drawTxt").textContent = d.length >= 75 ? "ภาพหมดแล้ว" : "สุ่มภาพ";
+  const w = state.winners;
+  $("win").classList.toggle("hidden", !w.length);
+  $("winText").textContent = w.length ? w[0].nick + " ชนะ!" + (w.length > 1 ? "  ตามมา: " + w.slice(1).map(x => x.nick).join(", ") : "") : "";
   renderPlayers();
 }
 function renderPlayers() {
   const box = $("players"); box.innerHTML = "";
   const list = Object.entries(players);
   $("pCount").textContent = list.filter(([, p]) => p.online).length;
-  $("pHint").classList.toggle("hide", list.length > 0);
   list.forEach(([pid, p]) => {
     const el = document.createElement("span"); el.className = "pl";
     const wi = state.winners.findIndex(w => w.pid === pid);
-    const st = status(p);
     if (!p.online) el.classList.add("off");
-    if (wi >= 0) el.classList.add("win"); else if (st === "bad") el.classList.add("bad");
+    if (wi >= 0) el.classList.add("win"); else if (status(p) === "bad") el.classList.add("bad");
     const b = document.createElement("b"); b.textContent = p.nick || "ไม่ระบุชื่อ";
     const i = document.createElement("i");
-    i.textContent = wi === 0 ? "ชนะ" : wi > 0 ? "อันดับ " + (wi + 1) : p.round !== state.round ? "รอแผ่นใหม่" : "🪙 " + (p.marks || []).length;
+    i.textContent = wi === 0 ? "ชนะ" : wi > 0 ? "#" + (wi + 1) : p.round !== state.round ? "รอ" : (p.marks || []).length;
     el.append(b, i); box.append(el);
   });
 }
 
-/* ---------- verification (host is the referee) ---------- */
 function status(p) {
   if (!p || p.round !== state.round || !B.validCard(p.card) || !Array.isArray(p.marks)) return "playing";
   const marks = p.marks.filter(i => Number.isInteger(i) && i >= 0 && i < 25 && i !== 12);
@@ -154,13 +212,13 @@ function checkWinners() {
     .filter(([pid, p]) => status(p) === "win" && !state.winners.some(w => w.pid === pid))
     .sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
   if (fresh.length) {
+    const first = state.winners.length === 0;
     state.winners = [...state.winners, ...fresh.map(([pid, p]) => ({ pid, nick: (p.nick || "ไม่ระบุชื่อ").slice(0, 20) }))];
     save(); broadcast(); render();
-    if (state.winners.length === fresh.length) B.overlay("BINGO!", state.winners[0].nick + " ชนะเป็นคนแรก!");
+    if (first) { B.overlay("BINGO!", state.winners[0].nick + " ชนะเป็นคนแรก!"); [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .25)); }
   }
 }
 
-/* ---------- draw ---------- */
 $("drawBtn").onclick = async () => {
   if (spinning) return;
   const left = []; for (let n = 1; n <= 75; n++) if (!state.drawn.includes(n)) left.push(n);
@@ -170,9 +228,10 @@ $("drawBtn").onclick = async () => {
   const ball = $("ball"); ball.classList.add("spin");
   const steps = matchMedia("(prefers-reduced-motion:reduce)").matches ? 1 : 16;
   $("callNo").textContent = "…"; $("callName").textContent = "";
-  for (let s = 0; s < steps; s++) { B.ball(ball, left[Math.floor(Math.random() * left.length)]); await new Promise(r => setTimeout(r, 55 + s * 9)); }
+  for (let s = 0; s < steps; s++) { B.ball(ball, left[Math.floor(Math.random() * left.length)]); tone(300 + s * 25, 0, .04); await new Promise(r => setTimeout(r, 55 + s * 9)); }
   ball.classList.remove("spin"); spinning = false;
   state.drawn = [...state.drawn, pick]; save(); render(); broadcast(); checkWinners();
+  tone(660, 0, .15); tone(990, .12, .25);
 };
 $("newGameBtn").onclick = () => $("confirm").classList.remove("hide");
 $("cNo").onclick = () => $("confirm").classList.add("hide");
@@ -185,22 +244,22 @@ $("cYes").onclick = () => {
 $("fsBtn").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
 $("overBtn").onclick = () => $("over").classList.add("hide");
 
-/* ---------- networking: this page is the room ---------- */
+/* networking: this page is the room */
 const conns = new Set();
 const payload = () => ({ t: "state", round: state.round, drawn: state.drawn, winners: state.winners });
 function broadcast() { const m = payload(); conns.forEach(c => { try { if (c.open) c.send(m); } catch (e) {} }); }
-
 let hostId = B.store.get("bbh-host-id") || ("bingobh-" + B.rid(10));
 let peer;
+function setConn(t, cls) { $("conn").textContent = t; $("conn").className = "conn " + cls; }
 function openRoom() {
   B.store.set("bbh-host-id", hostId);
   peer = new Peer(hostId, B.PEER_OPTS);
   peer.on("open", id => {
-    $("conn").textContent = "ห้องเปิดแล้ว"; $("conn").className = "conn ok";
+    setConn("ห้องเปิดแล้ว", "ok");
     const url = location.origin + location.pathname.replace(/index\.html$/, "").replace(/\/?$/, "/") + "play#" + id;
     const q = qrcode(0, "M"); q.addData(url); q.make();
-    $("qr").innerHTML = q.createSvgTag({ scalable: true, margin: 2 });
-    $("link").textContent = url;
+    $("qr").innerHTML = q.createSvgTag({ scalable: true, margin: 1 });
+    $("link").textContent = url.replace(/^https?:\/\//, "");
   });
   peer.on("connection", conn => {
     conn.on("open", () => { conns.add(conn); conn.send(payload()); });
@@ -208,32 +267,29 @@ function openRoom() {
       if (!msg || typeof msg !== "object" || typeof msg.pid !== "string" || msg.pid.length > 40) return;
       if (msg.t !== "hello" && msg.t !== "update") return;
       const prev = players[msg.pid] || {};
+      const marks = Array.isArray(msg.marks) ? msg.marks.slice(0, 25) : [];
+      const won = !!B.lineOf(marks);
+      const isNew = !players[msg.pid];
       players[msg.pid] = {
         nick: typeof msg.nick === "string" ? msg.nick.slice(0, 20) : "",
-        round: msg.round, card: msg.card, marks: Array.isArray(msg.marks) ? msg.marks.slice(0, 25) : [],
-        at: prev.round === msg.round && prev.at ? prev.at : Date.now(),
-        conn, online: true
+        round: msg.round, card: msg.card, marks,
+        at: won && !prev.won ? Date.now() : prev.at, won, conn, online: true
       };
-      if (B.lineOf(players[msg.pid].marks) && !prev.won) players[msg.pid].at = Date.now();
-      players[msg.pid].won = !!B.lineOf(players[msg.pid].marks);
       if (msg.t === "hello") conn.send(payload());
+      if (isNew) tone(1200, 0, .08);
       renderPlayers(); checkWinners();
     });
     const gone = () => { conns.delete(conn); for (const k in players) if (players[k].conn === conn) players[k].online = false; renderPlayers(); };
     conn.on("close", gone); conn.on("error", gone);
   });
-  peer.on("disconnected", () => { $("conn").textContent = "หลุดการเชื่อมต่อ กำลังต่อใหม่…"; $("conn").className = "conn bad"; setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 2000); });
+  peer.on("disconnected", () => { setConn("หลุด กำลังต่อใหม่…", "bad"); setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 2000); });
   peer.on("error", e => {
-    if (e.type === "unavailable-id") { // เปิดโฮสต์ซ้อนอีกแท็บ หรือ id ยังค้างอยู่
-      $("conn").textContent = "มีหน้าโฮสต์เปิดอยู่แล้ว กำลังลองใหม่…"; $("conn").className = "conn bad";
-      setTimeout(() => { try { peer.destroy(); } catch (x) {} openRoom(); }, 4000);
-    } else if (e.type === "network" || e.type === "server-error" || e.type === "socket-error") {
-      $("conn").textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กำลังลองใหม่…"; $("conn").className = "conn bad";
-    }
+    if (e.type === "unavailable-id") { setConn("มีหน้าโฮสต์เปิดอยู่แล้ว…", "bad"); setTimeout(() => { try { peer.destroy(); } catch (x) {} openRoom(); }, 4000); }
+    else if (e.type === "network" || e.type === "server-error" || e.type === "socket-error") setConn("ต่อเซิร์ฟเวอร์ไม่ได้ กำลังลองใหม่…", "bad");
   });
 }
 render();
-if (window.Peer) openRoom(); else { $("conn").textContent = "โหลดระบบเชื่อมต่อไม่ได้"; $("conn").className = "conn bad"; }
+if (window.Peer) openRoom(); else setConn("โหลดระบบเชื่อมต่อไม่ได้", "bad");
 }
 </script>
 </body>
