@@ -72,11 +72,11 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
   /* upright screens: heights are percentages of the visible screen (svh = height with browser bars showing)
      QR card ~17%, board ~26%, the drawing panel takes the rest */
   body{overflow-y:auto}
-  main{height:100%;grid-template-rows:minmax(0,1fr) auto auto}
+  main{height:100%;grid-template-rows:auto auto auto;align-content:start}
   .stagein{display:flex;flex-direction:column;gap:var(--gap)}
-  .ballbox{flex:1;min-height:0;width:100%;container-type:size}
-  .ball{width:min(100cqw,100cqh)}
-  .ball .q{font-size:min(30cqw,30cqh)}
+  .ballbox{width:100%}
+  .ball{width:var(--ballpx,min(46vw,27svh))}
+  .ball .q{font-size:calc(var(--ballpx,46vw) * .3)}
   .side{width:100%}
   .call{flex-direction:row;align-items:baseline;justify-content:center;gap:.4em}
   .ctrl{grid-template-columns:minmax(0,1fr) repeat(3,var(--btn))}
@@ -181,7 +181,26 @@ function fit() {
     d.textContent = `inner ${innerHeight} vv ${window.visualViewport ? Math.round(visualViewport.height) : "-"} client ${document.documentElement.clientHeight} svh ${svh} dvh ${dvh} screen ${screen.width}x${screen.height} dpr ${devicePixelRatio} main ${Math.round(document.querySelector("main").getBoundingClientRect().bottom)}`;
   }
 }
-fit(); addEventListener("resize", fit); addEventListener("orientationchange", () => setTimeout(fit, 300));
+/* upright screens: the circle gets exactly the height that is left over */
+const upright = matchMedia("(orientation:portrait),(max-aspect-ratio:5/4)");
+function fitBall() {
+  const root = document.documentElement;
+  if (!upright.matches) { root.style.removeProperty("--ballpx"); return; }
+  const h = Math.round(visH()), main = document.querySelector("main"), ball = $("ball"), box = document.querySelector(".ballbox");
+  const maxW = Math.floor(box.getBoundingClientRect().width);
+  let size = parseFloat(getComputedStyle(ball).width) || 200;
+  for (let i = 0; i < 3; i++) {
+    const last = main.lastElementChild.getBoundingClientRect().bottom + parseFloat(getComputedStyle(main).paddingBottom);
+    const next = Math.max(90, Math.min(maxW, Math.floor(size + (h - last) - 1)));
+    if (Math.abs(next - size) < 1) break;
+    size = next; root.style.setProperty("--ballpx", size + "px");
+  }
+}
+const fitAll = () => { fit(); fitBall(); if (location.hash === "#debug") fit(); };
+fitAll(); addEventListener("resize", fitAll); upright.addEventListener("change", fitAll);
+addEventListener("load", () => { fitAll(); setTimeout(fitAll, 500); setTimeout(fitAll, 1500); });
+document.fonts && document.fonts.ready.then(fitAll);
+addEventListener("resize", fit); addEventListener("orientationchange", () => setTimeout(fit, 300));
 window.visualViewport && visualViewport.addEventListener("resize", fit);
 addEventListener("load", () => { fit(); setTimeout(fit, 500); setTimeout(fit, 1500); });
 
