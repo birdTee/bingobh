@@ -80,13 +80,15 @@ window.BINGO = (() => {
     { id: "night", name: "กลางคืน", c: ["#0d1424", "#4cc3f5"] }
   ];
   const themeOk = t => THEMES.some(x => x.id === t);
+  // host and player remember their theme under separate keys, so testing both in one browser can't overwrite the host's choice
+  const THEME_KEY = /play/.test(location.pathname) ? "bbh-theme-play" : "bbh-theme";
   const applyTheme = t => {
     if (!themeOk(t)) t = "minimal";
     if (t === "minimal") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem("bbh-theme", JSON.stringify(t)); } catch (e) {}
+    try { localStorage.setItem(THEME_KEY, JSON.stringify(t)); } catch (e) {}
     return t;
   };
-  const currentTheme = () => { try { const t = JSON.parse(localStorage.getItem("bbh-theme")); return themeOk(t) ? t : "minimal"; } catch (e) { return "minimal"; } };
+  const currentTheme = () => { try { const t = JSON.parse(localStorage.getItem(THEME_KEY)); return themeOk(t) ? t : "minimal"; } catch (e) { return "minimal"; } };
   applyTheme(currentTheme());
   return { THEMES, applyTheme, currentTheme, themeOk, CH, DEFAULT_CH, CUSTOM, defaultSrc, srcOf, ready, L, letter, img, lineOf, validCard, newCard, store, rid, toast, overlay, ball, PEER_OPTS };
 })();
