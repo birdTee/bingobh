@@ -159,7 +159,7 @@ $("logoutBtn").onclick = () => { sessionStorage.removeItem(KEY); location.reload
 
 /* ---------- data ---------- */
 async function load() {
-  const cfg = await fetch("/api/config", { cache: "no-store" }).then(r => r.json()).catch(() => ({ items: [] }));
+  const cfg = await fetch("/api/config?fresh=" + Date.now(), { cache: "no-store" }).then(r => r.json()).catch(() => ({ items: [] }));
   saved = {}; for (const it of cfg.items || []) saved[it.n] = { name: it.name || "", url: it.url || "" };
   draft = JSON.parse(JSON.stringify(saved));
   updated = cfg.updated;
