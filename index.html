@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="style.css">
 <style>
 html,body{height:100%}
-body{height:var(--app-h,100dvh);overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{height:100vh;height:100svh;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 :root{--gap:clamp(6px,1.4vmin,14px);--t-no:clamp(26px,6.5vmin,68px);--t-name:clamp(15px,3.2vmin,32px);--t-btn:clamp(17px,3.4vmin,32px);--t-ttl:clamp(14px,2.4vmin,24px);--t-sm:clamp(11px,1.6vmin,15px);--btn:clamp(42px,7.5vmin,78px)}
 main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"stage" "qr" "board"}
 .card{background:var(--card);color:var(--ink);border-radius:clamp(12px,1.8vmin,18px);box-shadow:var(--shadow);min-height:0;min-width:0;overflow:hidden;padding:var(--gap);position:relative}
@@ -69,23 +69,25 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
 @media (orientation:portrait),(max-aspect-ratio:5/4){
   :root{--t-no:clamp(28px,min(8.5vw,5.6vh),68px);--t-name:clamp(15px,min(4.4vw,2.9vh),32px);--t-btn:clamp(17px,min(4.8vw,3.1vh),32px);--t-ttl:clamp(14px,min(4.2vw,2.7vh),26px);--t-sm:clamp(12px,min(3.3vw,2vh),17px);--btn:clamp(44px,min(12vw,7.4vh),84px);--ball:min(44vw,29vh);--qr:min(36vw,23vh)}
   .info{align-items:flex-start}
-  /* upright screens: stack top to bottom with sizes set by width, so nothing depends on the reported screen height */
+  /* upright screens: heights are percentages of the visible screen (svh = height with browser bars showing)
+     QR card ~17%, board ~26%, the drawing panel takes the rest */
   body{overflow-y:auto}
-  main{height:auto;grid-template-rows:auto auto auto;align-content:start}
+  main{height:100%;grid-template-rows:minmax(0,1fr) auto auto}
   .stagein{display:flex;flex-direction:column;gap:var(--gap)}
-  .ball{width:min(46vw,27vh);width:min(46vw,27svh)}
-  .ball .q{font-size:min(14vw,8vh)}
+  .ballbox{flex:1;min-height:0;width:100%;container-type:size}
+  .ball{width:min(100cqw,100cqh)}
+  .ball .q{font-size:min(30cqw,30cqh)}
   .side{width:100%}
   .call{flex-direction:row;align-items:baseline;justify-content:center;gap:.4em}
   .ctrl{grid-template-columns:minmax(0,1fr) repeat(3,var(--btn))}
   .draw{grid-column:auto}
   .ib{min-height:var(--btn)}
-  :root{--qr:min(26vw,15vh);--qr:min(26vw,15svh)}
-  .board{grid-template-rows:repeat(5,auto)}
-  .chip{aspect-ratio:4/5}
-  .line>.letter{height:auto;width:clamp(20px,6vw,34px);max-height:none;font-size:clamp(11px,3.2vw,16px)}
+  :root{--qr:min(30vw,17vh);--qr:min(30vw,17svh)}
+  #boardCard{height:26vh;height:26svh}
+  .board{grid-template-rows:repeat(5,minmax(0,1fr))}
+  .chip{aspect-ratio:auto}
+  .line>.letter{height:min(100%,34px);width:auto;max-height:none;font-size:clamp(11px,3.2vw,16px)}
 }
-@media (orientation:portrait) and (min-width:600px){ .chip{aspect-ratio:1} }
 /* ---- landscape: three columns, board as 5 columns x 15 ---- */
 @media (orientation:landscape) and (min-aspect-ratio:5/4){
   main{grid-template-columns:minmax(0,.7fr) minmax(0,1.25fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"qr stage board"}
