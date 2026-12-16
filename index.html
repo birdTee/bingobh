@@ -27,7 +27,7 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
 .call{display:flex;flex-direction:column;align-items:center;line-height:1.05;text-align:center}
 .callno{font-size:var(--t-no);font-weight:700;color:var(--navy);white-space:nowrap}
 .callno span{color:var(--red)}
-.callname{font-size:var(--t-name);color:var(--soft);min-height:1.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.callname{font-size:var(--t-no);font-weight:700;color:var(--ink);min-height:1.1em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--gap)*.8)}
 .draw{grid-column:1/-1;background:var(--navy);color:var(--on);font-size:var(--t-btn);font-weight:600;min-height:var(--btn);box-shadow:none;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 10px;transition:transform .08s}
 .draw svg{width:1.1em;height:1.1em}.draw:hover{background:var(--navy2)}
@@ -255,6 +255,14 @@ const sndBtn = () => $("soundBtn").classList.toggle("off", !soundOn);
 $("soundBtn").onclick = () => { soundOn = !soundOn; B.store.set("bbh-sound", soundOn); sndBtn(); tone(880, 0); };
 sndBtn();
 
+/* the name is as big as the number; a long name shrinks (down to 55%) so it stays on one line */
+function fitName() {
+  const el = $("callName"); el.style.fontSize = "";
+  if (!el.textContent) return;
+  const full = parseFloat(getComputedStyle(el).fontSize);
+  for (let k = 1; k >= 0.55 && el.scrollWidth > el.clientWidth + 1; k -= 0.05) el.style.fontSize = (full * k) + "px";
+}
+addEventListener("resize", () => fitName());
 let spinning = false;
 function render() {
   const d = state.drawn, last = d[d.length - 1];
@@ -264,6 +272,7 @@ function render() {
     B.ball($("ball"), last);
     $("callNo").innerHTML = last ? `<span>${B.letter(last)}</span> ${last}` : "พร้อมเล่น";
     $("callName").textContent = last ? B.CH[last - 1] : "";
+    fitName();
   }
   $("drawBtn").disabled = d.length >= N || spinning;
   $("drawTxt").textContent = d.length >= N ? "ภาพหมดแล้ว" : "สุ่มภาพ";
