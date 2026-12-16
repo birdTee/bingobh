@@ -62,7 +62,7 @@ h1{margin:0;font-size:18px;font-weight:600;color:var(--navy);flex:1}
     <input id="nick" maxlength="20" placeholder="พิมพ์ชื่อเล่นของคุณ" autocomplete="nickname" aria-label="ชื่อเล่น">
     <div class="now">
       <div class="ball" id="mini"><div class="q">?</div></div>
-      <div><span class="lbl">ภาพล่าสุด · ออกแล้ว <span id="pDrawn">0</span>/75</span><b id="miniName">รอโฮสต์สุ่มภาพ</b></div>
+      <div><span class="lbl">ภาพล่าสุด · ออกแล้ว <span id="pDrawn">0</span>/<span id="pTotal">75</span></span><b id="miniName">รอโฮสต์สุ่มภาพ</b></div>
     </div>
     <div class="cardbox">
       <div class="letters"><span class="letter">B</span><span class="letter">I</span><span class="letter">N</span><span class="letter">G</span><span class="letter">O</span></div>
@@ -163,12 +163,18 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
   function onState(m) {
     if (!m || m.t !== "state" || typeof m.round !== "string") return;
     if (m.theme && B.themeOk(m.theme) && m.theme !== (document.documentElement.getAttribute("data-theme") || "minimal")) B.applyTheme(m.theme);
+    // use the host's character list so everyone in the room has the same pictures and numbers
+    let changed = false;
+    if (Array.isArray(m.chars) && m.sig !== B.sig()) changed = B.setChars(m.chars);
+    if (m.sig && m.sig !== B.sig() && !Array.isArray(m.chars)) { send("hello"); return; }   // ask the host for the full list
+    $("pTotal").textContent = B.count();
     game = { round: m.round, drawn: Array.isArray(m.drawn) ? m.drawn.filter(Number.isInteger) : [], winners: Array.isArray(m.winners) ? m.winners : [] };
-    if (me.round !== game.round) {
+    if (me.round !== game.round || !B.validCard(me.card)) {
       const fresh = me.round !== null;
       me.round = game.round; me.card = B.newCard(); me.marks = []; wonShown = false; lastWinners = 0; save(); renderCard(); send();
       if (fresh) B.toast("เริ่มเกมใหม่ ได้แผ่นใหม่แล้ว");
     }
+    if (changed) renderCard();
     renderGame();
   }
 
@@ -194,6 +200,8 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
   function schedule() { clearTimeout(retry); retry = setTimeout(connect, 3000); }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !(conn && conn.open)) connect(); });
 
+  if (!B.validCard(me.card)) { me.card = B.newCard(); me.marks = []; save(); }
+  $("pTotal").textContent = B.count();
   renderCard(); renderGame();
   if (window.Peer) connect(); else setConn("โหลดระบบเชื่อมต่อไม่ได้", "bad");
 }

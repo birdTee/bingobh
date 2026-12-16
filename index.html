@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>บิงโกคาแรคเตอร์ · โฮสต์</title>
-<meta name="description" content="เกมบิงโกคาแรคเตอร์ 75 ตัว หน้าโฮสต์สำหรับสุ่มภาพ ผู้เล่นสแกน QR เพื่อเข้าร่วม">
+<meta name="description" content="เกมบิงโกคาแรคเตอร์ หน้าโฮสต์สำหรับสุ่มภาพ ผู้เล่นสแกน QR เพื่อเข้าร่วม">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2215%22 fill=%22%231d3f8f%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22700%22%3EB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Mitr:wght@400;500;700&display=swap" rel="stylesheet">
@@ -63,7 +63,7 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
 /* ---- board: 5 rows x 15 ---- */
 #boardCard{grid-area:board;display:flex}
 .board{flex:1;min-height:0;display:grid;gap:3px;grid-template-rows:repeat(5,minmax(0,1fr))}
-.line{display:grid;gap:3px;grid-template-columns:auto repeat(15,minmax(0,1fr));min-height:0;min-width:0;align-items:stretch}
+.line{display:grid;gap:3px;grid-template-columns:auto repeat(var(--per,15),minmax(0,1fr));min-height:0;min-width:0;align-items:stretch}
 .line>.letter{height:100%;max-height:32px;width:auto;align-self:center;margin-right:3px;font-size:clamp(12px,2.4vmin,18px)}
 .chip{position:relative;border-radius:5px;background:var(--chip);display:grid;place-items:center;min-height:0;min-width:0;overflow:hidden}
 .chip img{height:100%;width:100%;object-fit:contain;filter:grayscale(1);opacity:.25}
@@ -114,7 +114,7 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
   .crow{justify-content:center}
   .players{justify-content:center}
   .board{grid-template-rows:none;grid-template-columns:repeat(5,minmax(0,1fr))}
-  .line{grid-template-columns:none;grid-template-rows:auto repeat(15,minmax(0,1fr))}
+  .line{grid-template-columns:none;grid-template-rows:auto repeat(var(--per,15),minmax(0,1fr))}
   .line>.letter{width:min(100%,40px);height:auto;margin:0 auto 3px}
 }
 @media (orientation:landscape) and (min-aspect-ratio:5/4) and (min-height:600px){ .chip b{display:block;position:absolute;left:3px;top:0;font-size:clamp(8px,1.2vmin,12px);color:var(--soft);font-weight:500} }
@@ -135,7 +135,7 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
         <button class="ib" id="fsBtn" aria-label="เต็มจอ" title="เต็มจอ"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
         <button class="ib" id="newGameBtn" aria-label="เริ่มเกมใหม่" title="เริ่มเกมใหม่"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
       </div>
-      <p class="count">ออกแล้ว <b id="drawnCount">0</b> / 75</p>
+      <p class="count">ออกแล้ว <b id="drawnCount">0</b> / <span id="total">75</span></p>
     </div>
     </div>
   </section>
@@ -211,15 +211,20 @@ addEventListener("resize", fit); addEventListener("orientationchange", () => set
 window.visualViewport && visualViewport.addEventListener("resize", fit);
 addEventListener("load", () => { fit(); setTimeout(fit, 500); setTimeout(fit, 1500); });
 
-let state = B.store.get("bbh-state") || { round: B.rid(), drawn: [], winners: [] };
+const N = B.count();
+let state = B.store.get("bbh-state") || { round: B.rid(), drawn: [], winners: [], sig: B.sig() };
+// the admin changed the characters since this game started: start a fresh round so numbers keep meaning the same picture
+if (state.sig !== B.sig() || state.drawn.some(n => n > N)) state = { round: B.rid(), drawn: [], winners: [], sig: B.sig() };
 const players = {};
 const save = () => B.store.set("bbh-state", state);
 save();
 
-/* board: 5 lines (B I N G O), each with 15 chips */
+/* board: 5 lines (B I N G O), one chip per character */
+$("total").textContent = N;
+$("board").style.setProperty("--per", B.COLS[0].size);
 $("board").innerHTML = [0,1,2,3,4].map(c => `<div class="line"><span class="letter">${B.L[c]}</span>${
-  Array.from({ length: 15 }, (_, i) => { const n = c * 15 + i + 1; return `<div class="chip" id="chip${n}" title="${n} ${B.CH[n-1]}"><b>${n}</b></div>`; }).join("")}</div>`).join("");
-for (let n = 1; n <= 75; n++) $("chip" + n).prepend(B.img(n));
+  Array.from({ length: B.COLS[c].size }, (_, i) => { const n = B.COLS[c].start + i; return `<div class="chip" id="chip${n}" title="${n} ${B.CH[n-1]}"><b>${n}</b></div>`; }).join("")}</div>`).join("");
+for (let n = 1; n <= N; n++) $("chip" + n).prepend(B.img(n));
 
 /* theme picker */
 function renderThemes() {
@@ -253,15 +258,15 @@ sndBtn();
 let spinning = false;
 function render() {
   const d = state.drawn, last = d[d.length - 1];
-  for (let n = 1; n <= 75; n++) { const c = $("chip" + n); c.classList.toggle("on", d.includes(n)); c.classList.toggle("last", n === last); }
+  for (let n = 1; n <= N; n++) { const c = $("chip" + n); c.classList.toggle("on", d.includes(n)); c.classList.toggle("last", n === last); }
   $("drawnCount").textContent = d.length;
   if (!spinning) {
     B.ball($("ball"), last);
     $("callNo").innerHTML = last ? `<span>${B.letter(last)}</span> ${last}` : "พร้อมเล่น";
     $("callName").textContent = last ? B.CH[last - 1] : "";
   }
-  $("drawBtn").disabled = d.length >= 75 || spinning;
-  $("drawTxt").textContent = d.length >= 75 ? "ภาพหมดแล้ว" : "สุ่มภาพ";
+  $("drawBtn").disabled = d.length >= N || spinning;
+  $("drawTxt").textContent = d.length >= N ? "ภาพหมดแล้ว" : "สุ่มภาพ";
   const w = state.winners;
   $("win").classList.toggle("hidden", !w.length);
   $("winText").textContent = w.length ? w[0].nick + " ชนะ!" + (w.length > 1 ? "  ตามมา: " + w.slice(1).map(x => x.nick).join(", ") : "") : "";
@@ -303,7 +308,7 @@ function checkWinners() {
 
 $("drawBtn").onclick = async () => {
   if (spinning) return;
-  const left = []; for (let n = 1; n <= 75; n++) if (!state.drawn.includes(n)) left.push(n);
+  const left = []; for (let n = 1; n <= N; n++) if (!state.drawn.includes(n)) left.push(n);
   if (!left.length) return;
   const pick = left[crypto.getRandomValues(new Uint32Array(1))[0] % left.length];
   spinning = true; render();
@@ -319,7 +324,7 @@ $("newGameBtn").onclick = () => $("confirm").classList.remove("hide");
 $("cNo").onclick = () => $("confirm").classList.add("hide");
 $("cYes").onclick = () => {
   $("confirm").classList.add("hide");
-  state = { round: B.rid(), drawn: [], winners: [] }; save();
+  state = { round: B.rid(), drawn: [], winners: [], sig: B.sig() }; save();
   for (const k in players) if (!players[k].online) delete players[k];
   render(); broadcast();
 };
@@ -328,7 +333,8 @@ $("overBtn").onclick = () => $("over").classList.add("hide");
 
 /* networking: this page is the room */
 const conns = new Set();
-const payload = () => ({ t: "state", round: state.round, drawn: state.drawn, winners: state.winners, theme: B.currentTheme() });
+// every message carries the character signature; the full list goes with the first message to each player
+const payload = full => ({ t: "state", round: state.round, drawn: state.drawn, winners: state.winners, theme: B.currentTheme(), sig: B.sig(), ...(full ? { chars: B.getChars() } : {}) });
 function broadcast() { const m = payload(); conns.forEach(c => { try { if (c.open) c.send(m); } catch (e) {} }); }
 let hostId = B.store.get("bbh-host-id") || ("bingobh-" + B.rid(10));
 let peer, takenTries = 0, opening = false;
@@ -340,7 +346,7 @@ function showQR(id) {
   $("link").textContent = url.replace(/^https?:\/\//, "");
 }
 function onConnection(conn) {
-  conn.on("open", () => { conns.add(conn); conn.send(payload()); });
+  conn.on("open", () => { conns.add(conn); conn.send(payload(true)); });
   conn.on("data", msg => {
     if (!msg || typeof msg !== "object" || typeof msg.pid !== "string" || msg.pid.length > 40) return;
     if (msg.t !== "hello" && msg.t !== "update") return;
@@ -353,7 +359,7 @@ function onConnection(conn) {
       round: msg.round, card: msg.card, marks,
       at: won && !prev.won ? Date.now() : prev.at, won, conn, online: true
     };
-    if (msg.t === "hello") conn.send(payload());
+    if (msg.t === "hello") conn.send(payload(true));
     if (isNew) tone(1200, 0, .08);
     renderPlayers(); checkWinners();
   });

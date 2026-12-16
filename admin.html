@@ -44,6 +44,9 @@ body{min-height:100vh}
 .slot input.name{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;width:100%}
 .slot .acts{display:flex;gap:6px}
 .slot .acts .btn{flex:1;justify-content:center}
+.slot .acts .del{flex:0 0 auto;padding:0 9px}
+.slot .acts .del.sure{flex:1;background:var(--red);color:#fff;border-color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .login{max-width:380px;margin:12vh auto;text-align:center}
 .login input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin:14px 0 10px}
 .err{color:var(--red);font-size:14px;min-height:1.4em;margin:4px 0 0}
@@ -77,7 +80,8 @@ body{min-height:100vh}
 
 <div id="app" class="hide">
   <header class="top"><div class="wrap">
-    <h1>จัดการภาพคาแรคเตอร์<small>บิงโก 75 ช่อง · B 1–15 · I 16–30 · N 31–45 · G 46–60 · O 61–75</small></h1>
+    <h1>จัดการภาพคาแรคเตอร์<small id="ranges"></small></h1>
+    <button class="btn sec" id="addBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>เพิ่มคาแรคเตอร์</button>
     <button class="btn sec" id="bulkBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>อัปโหลดหลายรูป</button>
     <button class="btn pri" id="saveBtn" disabled><svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>บันทึก <span class="dot hide" id="dirtyN">0</span></button>
     <a class="btn sec" href="/" target="_blank" rel="noopener">เปิดเกม</a>
@@ -87,6 +91,7 @@ body{min-height:100vh}
   <main class="wrap">
     <div class="bar">
       <div class="stats">
+        <div class="stat"><b id="sCount">0</b>คาแรคเตอร์ (25–100)</div>
         <div class="stat"><b id="sCustom">0</b>ภาพที่อัปโหลด</div>
         <div class="stat"><b id="sNamed">0</b>ชื่อที่แก้</div>
         <div class="stat"><b id="sUpdated">–</b>บันทึกล่าสุด</div>
@@ -98,17 +103,18 @@ body{min-height:100vh}
         <select id="fitMode" style="width:auto"><option value="cover">ครอบให้เต็มกรอบ</option><option value="contain">ใส่ทั้งภาพ</option></select>
       </label>
     </div>
-    <p class="help">คลิกที่ภาพหรือลากไฟล์มาวางบนช่องเพื่อเปลี่ยนรูป แก้ชื่อในช่องข้อความ แล้วกด <b>บันทึก</b> ภาพจะถูกย่อเป็น 512×512 ก่อนอัปโหลด ผู้เล่นจะเห็นภาพใหม่เมื่อเปิดหน้าเกมใหม่</p>
+    <p class="help">คลิกที่ภาพหรือลากไฟล์มาวางบนช่องเพื่อเปลี่ยนรูป แก้ชื่อในช่องข้อความ กด <b>เพิ่มคาแรคเตอร์</b> เพื่อเพิ่มตัวใหม่ หรือกดปุ่มถังขยะที่ช่องเพื่อลบ (ได้ 25–100 ตัว) แล้วกด <b>บันทึก</b> ภาพจะถูกย่อเป็น 512×512 ก่อนอัปโหลด ถ้าเพิ่มหรือลบตัว หน้าโฮสต์จะเริ่มรอบใหม่ให้เองเมื่อเปิดหน้าใหม่</p>
     <div class="grid" id="grid" style="margin-top:12px"></div>
   </main>
 </div>
 
 <div class="modal hide" id="bulk"><div class="box">
   <h2>อัปโหลดหลายรูป</h2>
-  <p class="help">เลือกได้หลายไฟล์ ถ้าชื่อไฟล์มีเลข 1–75 (เช่น <b>12.jpg</b> หรือ <b>12-พยาบาลแอน.png</b>) ระบบจะใส่ช่องตามเลขนั้นให้เอง ไฟล์ที่ไม่มีเลขจะเรียงต่อจากช่องเริ่มต้น</p>
+  <p class="help">เลือกได้หลายไฟล์ ถ้าชื่อไฟล์มีเลขช่อง (เช่น <b>12.jpg</b> หรือ <b>12-พยาบาลแอน.png</b>) ระบบจะใส่ช่องตามเลขนั้นให้เอง ไฟล์ที่ไม่มีเลขจะเรียงต่อจากช่องเริ่มต้น หรือติ๊ก <b>เพิ่มเป็นคาแรคเตอร์ใหม่</b> เพื่อต่อท้ายรายการ</p>
   <div class="opt">
     <label>ไฟล์<input type="file" id="bulkFiles" accept="image/*" multiple></label>
-    <label>เริ่มที่ช่อง<input type="number" id="bulkStart" min="1" max="75" value="1" style="width:90px"></label>
+    <label>เริ่มที่ช่อง<input type="number" id="bulkStart" min="1" max="100" value="1" style="width:90px"></label>
+    <label style="display:flex;align-items:center;gap:6px;flex-direction:row"><input type="checkbox" id="bulkNew" style="width:auto;min-height:0">เพิ่มเป็นคาแรคเตอร์ใหม่</label>
     <label style="display:flex;align-items:center;gap:6px;flex-direction:row"><input type="checkbox" id="bulkName" checked style="width:auto;min-height:0">ใช้ชื่อไฟล์เป็นชื่อคาแรคเตอร์</label>
   </div>
   <div class="rows" id="bulkRows"></div>
@@ -130,12 +136,13 @@ const B = BINGO, $ = id => document.getElementById(id);
 document.documentElement.removeAttribute("data-theme"); // admin always uses the minimal look
 const KEY = "bbh-admin-key";
 let key = sessionStorage.getItem(KEY) || "";
-let saved = {};   // n -> {name,url} as stored
-let draft = {};   // n -> {name,url} being edited
+let saved = {};      // id -> {d,name,url} as stored
+let savedIds = [];   // stored order
+let draft = [];      // [{id,d,name,url}] in game order (position = index + 1)
 let updated = null;
-let filterShow = "all", filterCol = 0, busy = new Set();
+let filterShow = "all", filterCol = 0, busy = new Set(), uid = 0;
+const MIN = B.MIN, MAX = B.MAX;
 
-const pad = n => String(n).padStart(2, "0");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const toast = t => { const e = $("toast"); e.textContent = t; e.classList.remove("hide"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add("hide"), 2600); };
 
@@ -160,157 +167,222 @@ $("logoutBtn").onclick = () => { sessionStorage.removeItem(KEY); location.reload
 
 /* ---------- data ---------- */
 async function load() {
-  const cfg = await fetch("/api/config?fresh=" + Date.now(), { cache: "no-store" }).then(r => r.json()).catch(() => ({ items: [] }));
-  saved = {}; for (const it of cfg.items || []) saved[it.n] = { name: it.name || "", url: it.url || "" };
-  draft = JSON.parse(JSON.stringify(saved));
-  updated = cfg.updated;
+  const cfg = await fetch("/api/config?fresh=" + Date.now(), { cache: "no-store" }).then(r => r.json()).catch(() => ({}));
+  const list = B.cleanChars(Array.isArray(cfg.chars) ? cfg.chars : B.fromLegacy(cfg.items)) || B.fromLegacy([]);
+  saved = {}; savedIds = [];
+  for (const c of list) { const id = ++uid; saved[id] = { d: c.d || 0, name: c.name || "", url: c.url || "" }; savedIds.push(id); }
+  draft = savedIds.map(id => ({ id, ...saved[id] }));
+  updated = cfg.updated || null;
 }
-const cur = n => draft[n] || { name: "", url: "" };
-const isDirty = n => (cur(n).name || "") !== ((saved[n] || {}).name || "") || (cur(n).url || "") !== ((saved[n] || {}).url || "");
-const setDraft = (n, patch) => { draft[n] = { ...cur(n), ...patch }; refreshSlot(n); refreshTop(); };
+const byId = id => draft.find(c => c.id === id);
+const posOf = id => draft.findIndex(c => c.id === id) + 1;
+const isDirty = c => { const s = saved[c.id]; return !s || s.name !== c.name || s.url !== c.url; };   // slots that only moved up after a delete are not "changed"
+const removedCount = () => savedIds.filter(id => !byId(id)).length;
+const setDraft = (id, patch) => { const c = byId(id); if (!c) return; Object.assign(c, patch); refreshSlot(id); refreshTop(); };
+
+// same column split as the game: 5 nearly equal groups
+function cols(N) {
+  const base = Math.floor(N / 5), extra = N % 5, out = []; let st = 1;
+  for (let c = 0; c < 5; c++) { const size = base + (c < extra ? 1 : 0); out.push({ start: st, size }); st += size; }
+  return out;
+}
+const colOf = n => cols(draft.length).findIndex(c => n >= c.start && n < c.start + c.size);
+const letterOf = n => "BINGO"[Math.max(0, colOf(n))];
+const defName = c => c.d ? B.DEFAULT_CH[c.d - 1] : "";
+const srcFor = (c, n) => c.url || (c.d ? B.defaultSrc(c.d) : B.fallback(n));
 
 /* ---------- image processing: square 512px webp ---------- */
 async function toSquare(file) {
   const bmp = await createImageBitmap(file);
-  const S = 512, c = document.createElement("canvas"); c.width = c.height = S;
-  const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+  const S = 512, cv = document.createElement("canvas"); cv.width = cv.height = S;
+  const g = cv.getContext("2d"); g.imageSmoothingQuality = "high";
   const mode = $("fitMode").value;
   const k = mode === "cover" ? Math.max(S / bmp.width, S / bmp.height) : Math.min(S / bmp.width, S / bmp.height);
   const w = bmp.width * k, h = bmp.height * k;
   g.drawImage(bmp, (S - w) / 2, (S - h) / 2, w, h);
-  let data = c.toDataURL("image/webp", 0.86);
-  if (!data.startsWith("data:image/webp")) data = c.toDataURL("image/jpeg", 0.88);
+  let data = cv.toDataURL("image/webp", 0.86);
+  if (!data.startsWith("data:image/webp")) data = cv.toDataURL("image/jpeg", 0.88);
   return data;
 }
-async function uploadTo(n, file) {
-  busy.add(n); refreshSlot(n);
+async function uploadTo(id, file) {
+  busy.add(id); refreshSlot(id); refreshTop();
   try {
     const data = await toSquare(file);
-    const r = await api("/api/upload", { n, data });
-    setDraft(n, { url: r.url });
+    const r = await api("/api/upload", { n: Math.max(1, posOf(id)), data });
+    setDraft(id, { url: r.url });
     return true;
   } catch (e) {
-    toast("ช่อง " + n + " อัปโหลดไม่สำเร็จ: " + (e.status === 401 ? "รหัสผ่านหมดอายุ" : e.message));
+    toast("ช่อง " + posOf(id) + " อัปโหลดไม่สำเร็จ: " + (e.status === 401 ? "รหัสผ่านหมดอายุ" : e.message));
     return false;
-  } finally { busy.delete(n); refreshSlot(n); }
+  } finally { busy.delete(id); refreshSlot(id); refreshTop(); }
 }
 
 /* ---------- grid ---------- */
-function slotHTML(n) {
-  return `<div class="slot" id="s${n}" data-n="${n}">
-    <span class="badge2">${B.letter(n)} ${n}</span><span class="tag" id="t${n}"></span>
-    <div class="pic" id="p${n}" title="คลิกเพื่อเปลี่ยนรูป"><img alt=""></div>
-    <input class="name" id="nm${n}" maxlength="40" aria-label="ชื่อช่อง ${n}">
+function slotHTML(c) {
+  const id = c.id;
+  return `<div class="slot" id="s${id}" data-id="${id}">
+    <span class="badge2" id="b${id}"></span><span class="tag" id="t${id}"></span>
+    <div class="pic" id="p${id}" title="คลิกเพื่อเปลี่ยนรูป"><img alt=""></div>
+    <input class="name" id="nm${id}" maxlength="40">
     <div class="acts">
       <button class="btn sec sm" data-act="pick">เปลี่ยนรูป</button>
-      <button class="btn warn sm" data-act="reset">คืนค่าเดิม</button>
+      <button class="btn warn sm" data-act="reset" id="r${id}">คืนค่าเดิม</button>
+      <button class="btn warn sm del" data-act="del" id="d${id}" title="ลบคาแรคเตอร์นี้" aria-label="ลบ"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
     </div></div>`;
 }
-function refreshSlot(n) {
-  const c = cur(n), el = $("s" + n); if (!el) return;
-  const pic = $("p" + n), im = pic.querySelector("img");
-  const src = c.url || B.defaultSrc(n);
+function refreshSlot(id) {
+  const c = byId(id), el = $("s" + id); if (!c || !el) return;
+  const n = posOf(id);
+  $("b" + id).textContent = letterOf(n) + " " + n;
+  const pic = $("p" + id), im = pic.querySelector("img"), src = srcFor(c, n);
   if (im.getAttribute("src") !== src) im.src = src;
   pic.classList.toggle("custom", !!c.url);
   let bz = pic.querySelector(".busy");
-  if (busy.has(n) && !bz) { bz = document.createElement("div"); bz.className = "busy"; bz.textContent = "กำลังอัปโหลด…"; pic.append(bz); }
-  if (!busy.has(n) && bz) bz.remove();
-  const nm = $("nm" + n); nm.placeholder = B.DEFAULT_CH[n - 1];
+  if (busy.has(id) && !bz) { bz = document.createElement("div"); bz.className = "busy"; bz.textContent = "กำลังอัปโหลด…"; pic.append(bz); }
+  if (!busy.has(id) && bz) bz.remove();
+  const nm = $("nm" + id); nm.placeholder = defName(c) || "ตั้งชื่อคาแรคเตอร์"; nm.setAttribute("aria-label", "ชื่อช่อง " + n);
   if (document.activeElement !== nm) nm.value = c.name || "";
-  const dirty = isDirty(n); el.classList.toggle("dirty", dirty);
-  const t = $("t" + n); t.textContent = dirty ? "ยังไม่บันทึก" : c.url ? "ภาพใหม่" : ""; t.className = "tag" + (dirty ? " new" : ""); t.classList.toggle("hide", !t.textContent);
-  applyFilter(n);
+  const dirty = isDirty(c); el.classList.toggle("dirty", dirty);
+  const t = $("t" + id);
+  t.textContent = !saved[id] ? "ตัวใหม่" : dirty ? "ยังไม่บันทึก" : c.url ? "ภาพใหม่" : "";
+  if (!c.url && !c.d) t.textContent = "ยังไม่มีรูป";
+  t.className = "tag" + (dirty || (!c.url && !c.d) ? " new" : ""); t.classList.toggle("hide", !t.textContent);
+  $("r" + id).classList.toggle("hide", !c.url && !c.name);
+  $("d" + id).disabled = draft.length <= MIN;
+  applyFilter(c);
 }
-function applyFilter(n) {
-  const c = cur(n), q = $("q").value.trim().toLowerCase();
-  const name = (c.name || B.DEFAULT_CH[n - 1]).toLowerCase();
+function applyFilter(c) {
+  const n = posOf(c.id), q = $("q").value.trim().toLowerCase();
+  const name = (c.name || defName(c)).toLowerCase();
   let show = true;
   if (filterShow === "custom") show = !!c.url; else if (filterShow === "default") show = !c.url;
-  if (filterCol && Math.ceil(n / 15) !== filterCol) show = false;
-  if (q && !(name.includes(q) || String(n) === q || (B.letter(n) + n).toLowerCase() === q)) show = false;
-  $("s" + n).classList.toggle("hide", !show);
+  if (filterCol && colOf(n) !== filterCol - 1) show = false;
+  if (q && !(name.includes(q) || String(n) === q || (letterOf(n) + n).toLowerCase() === q)) show = false;
+  $("s" + c.id).classList.toggle("hide", !show);
 }
 function refreshTop() {
-  let custom = 0, named = 0, dirty = 0;
-  for (let n = 1; n <= 75; n++) { const c = cur(n); if (c.url) custom++; if (c.name) named++; if (isDirty(n)) dirty++; }
-  $("sCustom").textContent = custom; $("sNamed").textContent = named;
+  let custom = 0, named = 0, dirty = removedCount();
+  for (const c of draft) { if (c.url) custom++; if (c.name) named++; if (isDirty(c)) dirty++; }
+  const N = draft.length;
+  $("sCount").textContent = N; $("sCustom").textContent = custom; $("sNamed").textContent = named;
   $("sUpdated").textContent = updated ? new Date(updated).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" }) : "–";
-  $("dirtyN").textContent = dirty; $("dirtyN").classList.toggle("hide", !dirty); $("saveBtn").disabled = !dirty || busy.size > 0;
+  $("ranges").textContent = `บิงโก ${N} ตัว · ` + cols(N).map((c, i) => `${"BINGO"[i]} ${c.start}–${c.start + c.size - 1}`).join(" · ");
+  $("addBtn").disabled = N >= MAX;
+  $("dirtyN").textContent = dirty; $("dirtyN").classList.toggle("hide", !dirty);
+  $("saveBtn").disabled = !dirty || busy.size > 0 || N < MIN;
 }
 function buildGrid() {
-  $("grid").innerHTML = Array.from({ length: 75 }, (_, i) => slotHTML(i + 1)).join("");
-  for (let n = 1; n <= 75; n++) refreshSlot(n);
+  $("grid").innerHTML = draft.map(slotHTML).join("");
+  draft.forEach(c => refreshSlot(c.id));
   refreshTop();
 }
+function addChar(patch = {}) {
+  if (draft.length >= MAX) { toast("ใส่ได้สูงสุด " + MAX + " ตัว"); return null; }
+  const c = { id: ++uid, d: 0, name: "", url: "", ...patch };
+  draft.push(c); buildGrid();
+  return c;
+}
+function delChar(id) {
+  if (draft.length <= MIN) { toast("ต้องมีอย่างน้อย " + MIN + " ตัวสำหรับแผ่น 5×5"); return; }
+  const c = byId(id), n = posOf(id), name = c.name || defName(c) || "ตัวที่ " + n;
+  draft = draft.filter(x => x.id !== id); buildGrid();
+  toast(`ลบ “${name}” แล้ว · เหลือ ${draft.length} ตัว · กด “บันทึก” เพื่อใช้งาน`);
+}
+
 let pickFor = 0;
+$("addBtn").onclick = () => {
+  const c = addChar(); if (!c) return;
+  $("s" + c.id).scrollIntoView({ behavior: "smooth", block: "center" });
+  pickFor = c.id; $("oneFile").value = ""; $("oneFile").click();
+  setTimeout(() => $("nm" + c.id) && $("nm" + c.id).focus({ preventScroll: true }), 300);
+};
 $("grid").addEventListener("click", e => {
   const slot = e.target.closest(".slot"); if (!slot) return;
-  const n = +slot.dataset.n, act = e.target.closest("[data-act]")?.dataset.act;
-  if (act === "reset") { setDraft(n, { url: "", name: "" }); return; }
-  if (act === "pick" || e.target.closest(".pic")) { if (busy.has(n)) return; pickFor = n; $("oneFile").value = ""; $("oneFile").click(); }
+  const id = +slot.dataset.id, btn = e.target.closest("[data-act]"), act = btn?.dataset.act;
+  if (act === "reset") { setDraft(id, { url: "", name: "" }); return; }
+  if (act === "del") {
+    // two taps to delete, so one slip doesn't remove a character
+    if (btn.classList.contains("sure")) { delChar(id); return; }
+    btn.classList.add("sure"); btn.innerHTML = "ยืนยันลบ";
+    setTimeout(() => { if (btn.isConnected) { btn.classList.remove("sure"); btn.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'; } }, 3000);
+    return;
+  }
+  if (act === "pick" || e.target.closest(".pic")) { if (busy.has(id)) return; pickFor = id; $("oneFile").value = ""; $("oneFile").click(); }
 });
-$("grid").addEventListener("input", e => { if (e.target.classList.contains("name")) { const n = +e.target.closest(".slot").dataset.n; draft[n] = { ...cur(n), name: e.target.value.trim() }; refreshSlot(n); refreshTop(); } });
-$("oneFile").onchange = async () => { const f = $("oneFile").files[0]; if (f && pickFor) { await uploadTo(pickFor, f); refreshTop(); } };
+$("grid").addEventListener("input", e => { if (e.target.classList.contains("name")) { const id = +e.target.closest(".slot").dataset.id; byId(id).name = e.target.value.trim(); refreshSlot(id); refreshTop(); } });
+$("oneFile").onchange = async () => { const f = $("oneFile").files[0]; if (f && pickFor) await uploadTo(pickFor, f); };
 // drag & drop a file onto a slot
 $("grid").addEventListener("dragover", e => { const s = e.target.closest(".slot"); if (s) { e.preventDefault(); s.classList.add("drop"); } });
 $("grid").addEventListener("dragleave", e => { const s = e.target.closest(".slot"); if (s) s.classList.remove("drop"); });
-$("grid").addEventListener("drop", async e => { const s = e.target.closest(".slot"); if (!s) return; e.preventDefault(); s.classList.remove("drop"); const f = [...e.dataTransfer.files].find(f => f.type.startsWith("image/")); if (f) { await uploadTo(+s.dataset.n, f); refreshTop(); } });
+$("grid").addEventListener("drop", async e => { const s = e.target.closest(".slot"); if (!s) return; e.preventDefault(); s.classList.remove("drop"); const f = [...e.dataTransfer.files].find(f => f.type.startsWith("image/")); if (f) await uploadTo(+s.dataset.id, f); });
 
-$("q").oninput = () => { for (let n = 1; n <= 75; n++) applyFilter(n); };
-const seg = (id, fn) => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; [...$(id).children].forEach(x => x.classList.toggle("on", x === b)); fn(b.dataset.v); for (let n = 1; n <= 75; n++) applyFilter(n); };
+$("q").oninput = () => draft.forEach(applyFilter);
+const seg = (id, fn) => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; [...$(id).children].forEach(x => x.classList.toggle("on", x === b)); fn(b.dataset.v); draft.forEach(applyFilter); };
 seg("segShow", v => filterShow = v); seg("segCol", v => filterCol = +v);
 
 /* ---------- save ---------- */
 $("saveBtn").onclick = async () => {
+  if (draft.length < MIN) { toast("ต้องมีอย่างน้อย " + MIN + " ตัว"); return; }
   $("saveBtn").disabled = true;
   try {
-    const items = [];
-    for (let n = 1; n <= 75; n++) { const c = cur(n); if (c.name || c.url) items.push({ n, ...(c.name ? { name: c.name } : {}), ...(c.url ? { url: c.url } : {}) }); }
-    const r = await api("/api/save", { items });
-    saved = JSON.parse(JSON.stringify(draft)); updated = r.updated;
-    for (let n = 1; n <= 75; n++) refreshSlot(n); refreshTop();
-    toast("บันทึกแล้ว" + (r.removed ? ` · ลบภาพที่ไม่ใช้ ${r.removed} ไฟล์` : ""));
+    const chars = draft.map(c => ({ ...(c.d ? { d: c.d } : {}), ...(c.name ? { name: c.name } : {}), ...(c.url ? { url: c.url } : {}) }));
+    const r = await api("/api/save", { chars });
+    saved = {}; savedIds = draft.map(c => c.id);
+    for (const c of draft) saved[c.id] = { d: c.d, name: c.name, url: c.url };
+    updated = r.updated;
+    buildGrid();
+    toast(`บันทึกแล้ว ${draft.length} ตัว` + (r.removed ? ` · ลบภาพที่ไม่ใช้ ${r.removed} ไฟล์` : ""));
   } catch (e) { toast("บันทึกไม่สำเร็จ: " + (e.status === 401 ? "รหัสผ่านหมดอายุ" : e.message)); refreshTop(); }
 };
-addEventListener("beforeunload", e => { for (let n = 1; n <= 75; n++) if (isDirty(n)) { e.preventDefault(); e.returnValue = ""; return; } });
+addEventListener("beforeunload", e => { if (removedCount() || draft.some(isDirty)) { e.preventDefault(); e.returnValue = ""; } });
 
 /* ---------- bulk upload ---------- */
 let bulkList = [];
 $("bulkBtn").onclick = () => { bulkList = []; $("bulkFiles").value = ""; renderBulk(); $("bulkErr").textContent = ""; $("bulk").classList.remove("hide"); };
 $("bulkCancel").onclick = () => $("bulk").classList.add("hide");
 function assign() {
-  const taken = new Set(); let next = Math.min(75, Math.max(1, +$("bulkStart").value || 1));
-  for (const it of bulkList) { const m = it.file.name.match(/(?:^|[^0-9])([1-9]|[1-6][0-9]|7[0-5])(?![0-9])/); it.auto = m ? +m[1] : 0; }
-  for (const it of bulkList) if (it.auto && !taken.has(it.auto)) { it.n = it.auto; taken.add(it.n); } else it.n = 0;
-  for (const it of bulkList) if (!it.n) { while (taken.has(next) && next <= 75) next++; it.n = next <= 75 ? next : 0; if (it.n) taken.add(it.n); }
+  const N = draft.length, asNew = $("bulkNew").checked;
   for (const it of bulkList) it.name = $("bulkName").checked ? it.file.name.replace(/\.[^.]+$/, "").replace(/^\D*\d+[\s._-]*/, "").replace(/[_-]+/g, " ").trim().slice(0, 40) : "";
+  if (asNew) { bulkList.forEach(it => it.n = -1); return; }
+  const taken = new Set(); let next = Math.min(N, Math.max(1, +$("bulkStart").value || 1));
+  for (const it of bulkList) { const m = it.file.name.match(/(?:^|\D)(\d{1,3})(?!\d)/); it.auto = m && +m[1] >= 1 && +m[1] <= N ? +m[1] : 0; }
+  for (const it of bulkList) if (it.auto && !taken.has(it.auto)) { it.n = it.auto; taken.add(it.n); } else it.n = 0;
+  for (const it of bulkList) if (!it.n) { while (taken.has(next) && next <= N) next++; it.n = next <= N ? next : 0; if (it.n) taken.add(it.n); }
 }
 function renderBulk() {
+  const N = draft.length;
   $("bulkRows").innerHTML = bulkList.map((it, i) => `<div class="row" data-i="${i}">
     <img src="${it.preview}" alt="">
     <div class="fn">${esc(it.file.name)}</div>
-    <select data-k="n">${Array.from({ length: 75 }, (_, k) => `<option value="${k + 1}"${it.n === k + 1 ? " selected" : ""}>${B.letter(k + 1)} ${k + 1}</option>`).join("")}<option value="0"${!it.n ? " selected" : ""}>ข้าม</option></select>
+    <select data-k="n">${Array.from({ length: N }, (_, k) => `<option value="${k + 1}"${it.n === k + 1 ? " selected" : ""}>${letterOf(k + 1)} ${k + 1}</option>`).join("")}<option value="-1"${it.n === -1 ? " selected" : ""}>+ ตัวใหม่</option><option value="0"${!it.n ? " selected" : ""}>ข้าม</option></select>
     <input class="nm" data-k="name" maxlength="40" placeholder="ชื่อ (เว้นว่างใช้ชื่อเดิม)" value="${esc(it.name)}">
   </div>`).join("");
-  const dup = new Set(), dups = new Set(); bulkList.forEach(it => { if (it.n) { if (dup.has(it.n)) dups.add(it.n); dup.add(it.n); } });
-  $("bulkErr").textContent = dups.size ? "มีหลายไฟล์ใช้ช่องเดียวกัน: " + [...dups].join(", ") : "";
+  const dup = new Set(), dups = new Set(); bulkList.forEach(it => { if (it.n > 0) { if (dup.has(it.n)) dups.add(it.n); dup.add(it.n); } });
+  const adds = bulkList.filter(it => it.n === -1).length, room = MAX - N;
+  const errs = [];
+  if (dups.size) errs.push("มีหลายไฟล์ใช้ช่องเดียวกัน: " + [...dups].join(", "));
+  if (adds > room) errs.push(`เพิ่มตัวใหม่ได้อีก ${room} ตัว (สูงสุด ${MAX})`);
+  $("bulkErr").textContent = errs.join(" · ");
   const count = bulkList.filter(it => it.n).length;
-  $("bulkGo").disabled = !count || dups.size > 0; $("bulkGo").textContent = count ? `อัปโหลด ${count} รูป` : "อัปโหลด";
+  $("bulkGo").disabled = !count || errs.length > 0; $("bulkGo").textContent = count ? `อัปโหลด ${count} รูป` + (adds ? ` (ตัวใหม่ ${adds})` : "") : "อัปโหลด";
 }
 $("bulkFiles").onchange = () => {
   bulkList.forEach(it => URL.revokeObjectURL(it.preview));
-  bulkList = [...$("bulkFiles").files].filter(f => f.type.startsWith("image/")).slice(0, 75).map(file => ({ file, preview: URL.createObjectURL(file) }));
+  bulkList = [...$("bulkFiles").files].filter(f => f.type.startsWith("image/")).slice(0, MAX).map(file => ({ file, preview: URL.createObjectURL(file) }));
   assign(); renderBulk();
 };
 $("bulkStart").oninput = () => { assign(); renderBulk(); };
 $("bulkName").onchange = () => { assign(); renderBulk(); };
+$("bulkNew").onchange = () => { assign(); renderBulk(); };
 $("bulkRows").addEventListener("change", e => { const row = e.target.closest(".row"); if (!row) return; const it = bulkList[+row.dataset.i]; if (e.target.dataset.k === "n") it.n = +e.target.value; else it.name = e.target.value.trim(); renderBulk(); });
 $("bulkGo").onclick = async () => {
   const todo = bulkList.filter(it => it.n); if (!todo.length) return;
+  // new characters are added first (in file order), then every file uploads to its slot
+  for (const it of todo) if (it.n === -1) { const c = addChar(); it.id = c ? c.id : 0; } else it.id = draft[it.n - 1].id;
   $("bulkGo").disabled = true; $("bulkProg").classList.remove("hide"); let done = 0, ok = 0;
   const bar = $("bulkProg").firstElementChild;
-  const queue = todo.slice();
-  async function worker() { while (queue.length) { const it = queue.shift(); if (await uploadTo(it.n, it.file)) { ok++; if (it.name) setDraft(it.n, { name: it.name }); } done++; bar.style.width = (done / todo.length * 100) + "%"; } }
+  const queue = todo.filter(it => it.id);
+  async function worker() { while (queue.length) { const it = queue.shift(); if (await uploadTo(it.id, it.file)) { ok++; if (it.name) setDraft(it.id, { name: it.name }); } done++; bar.style.width = (done / todo.length * 100) + "%"; } }
   await Promise.all([worker(), worker(), worker()]);
   $("bulkProg").classList.add("hide"); bar.style.width = "0";
   $("bulk").classList.add("hide"); refreshTop();

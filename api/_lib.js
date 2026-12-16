@@ -1,7 +1,8 @@
 // Shared helpers for the admin API. Files starting with "_" are not exposed as endpoints.
 import { list, put, del } from "@vercel/blob";
 
-export const SLOTS = 75;
+export const SLOTS = 100;   // most characters allowed
+export const MIN_SLOTS = 25; // a 5x5 card needs at least 25
 const CONFIG_PREFIX = "config/config-";
 
 export function send(res, status, data) {
@@ -49,16 +50,20 @@ export async function loadConfig() {
   return await r.json();
 }
 
+// { chars: [{ d?: default picture 1..75, name?, url? }] } in game order, 25..100 entries
 export function cleanConfig(input) {
-  const items = [];
-  for (const it of Array.isArray(input?.items) ? input.items : []) {
-    const n = Number(it?.n);
-    if (!Number.isInteger(n) || n < 1 || n > SLOTS) continue;
-    const name = typeof it.name === "string" ? it.name.trim().slice(0, 40) : "";
-    const url = typeof it.url === "string" && /^https:\/\/[a-z0-9.-]+\.blob\.vercel-storage\.com\//i.test(it.url) ? it.url : "";
-    if (name || url) items.push({ n, ...(name ? { name } : {}), ...(url ? { url } : {}) });
+  const okUrl = u => typeof u === "string" && /^https:\/\/[a-z0-9.-]+\.blob\.vercel-storage\.com\//i.test(u);
+  const chars = [];
+  for (const c of Array.isArray(input?.chars) ? input.chars.slice(0, SLOTS) : []) {
+    if (!c || typeof c !== "object") continue;
+    const o = {}, d = Number(c.d);
+    if (Number.isInteger(d) && d >= 1 && d <= 75) o.d = d;
+    if (typeof c.name === "string" && c.name.trim()) o.name = c.name.trim().slice(0, 40);
+    if (okUrl(c.url)) o.url = c.url;
+    chars.push(o);
   }
-  return { items: items.sort((a, b) => a.n - b.n), updated: new Date().toISOString() };
+  if (chars.length < MIN_SLOTS) throw new Error(`need at least ${MIN_SLOTS} characters`);
+  return { chars, updated: new Date().toISOString() };
 }
 
 export async function saveConfig(cfg) {
@@ -67,7 +72,7 @@ export async function saveConfig(cfg) {
   });
   // drop older config files and images no longer used by any slot
   const old = (await allBlobs(CONFIG_PREFIX)).filter(b => b.url !== r.url).map(b => b.url);
-  const used = new Set(cfg.items.map(i => i.url).filter(Boolean));
+  const used = new Set((cfg.chars || []).map(i => i.url).filter(Boolean));
   const unused = (await allBlobs("chars/")).filter(b => !used.has(b.url)).map(b => b.url);
   const gone = [...old, ...unused];
   if (gone.length) await del(gone);

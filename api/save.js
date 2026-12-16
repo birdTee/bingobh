@@ -1,4 +1,4 @@
-// POST /api/save { items: [{ n, name?, url? }] } -> saves names/images for all slots, removes unused images
+// POST /api/save { chars: [{ d?, name?, url? }] } -> saves the character list (25-100), removes unused images
 import { send, authorized, readJson, cleanConfig, saveConfig } from "./_lib.js";
 export default async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "POST only" });
@@ -6,8 +6,8 @@ export default async function handler(req, res) {
   try {
     const cfg = cleanConfig(await readJson(req));
     const r = await saveConfig(cfg);
-    send(res, 200, { ok: true, count: cfg.items.length, removed: r.removed, updated: cfg.updated });
+    send(res, 200, { ok: true, count: cfg.chars.length, removed: r.removed, updated: cfg.updated });
   } catch (e) {
-    send(res, 500, { error: String(e.message || e) });
+    send(res, /need at least/.test(e.message) ? 400 : 500, { error: String(e.message || e) });
   }
 }
