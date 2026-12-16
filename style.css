@@ -20,11 +20,14 @@ svg.ic{width:1.4em;height:1.4em;fill:none;stroke:currentColor;stroke-width:2;str
 .letter{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--navy);color:var(--on);font-weight:700;line-height:1}
 .letter.r{background:var(--red)}
 /* the frame around the drawn character: white disc, navy ring, thin red inner ring */
-.ball{aspect-ratio:1;margin:0 auto;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;border:solid var(--navy);border-width:max(4px,2.2%);box-shadow:inset 0 0 0 max(3px,1.6%) #fff,inset 0 0 0 max(5px,2.6%) var(--red)}
+.ball{position:relative;aspect-ratio:1;margin:0 auto;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;border:solid var(--navy);border-width:clamp(3px,.8vmin,7px)}
 .ball img{width:78%;height:78%;object-fit:contain}
 .ball .q{font-weight:600;color:#c3c8d2}
-/* uploaded photos (Facebook, LINE, phone): fill a circle inside the ball, faces kept near the top */
-.ball img.photo{width:86%;height:86%;border-radius:50%;object-fit:cover;object-position:50% 30%}
+/* uploaded photos (Facebook, LINE, phone) fill the whole frame; the frame's rings are drawn on top of the photo */
+.ball img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ball::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;box-shadow:inset 0 0 0 clamp(2px,.55vmin,5px) #fff,inset 0 0 0 clamp(4px,1vmin,8px) var(--red)}
+/* square frame (chosen on the admin page) */
+html[data-frame="square"] .ball{border-radius:12%}
 .ball.spin img{animation:wob .12s linear infinite}
 @keyframes wob{50%{transform:rotate(5deg) scale(.96)}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:20;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
@@ -42,7 +45,13 @@ html[data-theme="festive"]{--page:#d7263d;--card:#fff8ec;--ink:#1d1320;--navy:#c
 html[data-theme="festive"] body{font-family:Mitr,"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif}
 html[data-theme="festive"] .ball{border:0;box-shadow:none;background:url(ui/ring.webp) center/100% 100% no-repeat}
 html[data-theme="festive"] .ball img{width:68%;height:68%}
-html[data-theme="festive"] .ball img.photo{width:70%;height:70%;box-shadow:0 0 0 3px #fff6dc}
+/* festive: the gold ring is the top layer and covers the photo's edge */
+html[data-theme="festive"] .ball img.photo{inset:9.5%;width:81%;height:81%;border-radius:50%}
+html[data-theme="festive"] .ball::after{box-shadow:none;border-radius:0;background:url(ui/ring_o.webp) center/100% 100% no-repeat}
+/* festive square: a gold frame (5.5% of the width) around a cream panel; photos sit in the panel */
+html[data-theme="festive"][data-frame="square"] .ball{border:0;border-radius:12%;background:linear-gradient(#fff6dc,#fff6dc) center/89% 89% no-repeat,linear-gradient(135deg,#fff1a8,#e3a321 30%,#fff3b0 50%,#c98712 75%,#ffe27a);box-shadow:0 0 0 2px #9a5a06,0 6px 14px rgba(120,30,0,.25)}
+html[data-theme="festive"][data-frame="square"] .ball::after{inset:5.5%;background:none;border-radius:5%;box-shadow:inset 0 0 0 3px #c98712,0 0 0 2px #fff6dc}
+html[data-theme="festive"][data-frame="square"] .ball img.photo{inset:5.5%;width:89%;height:89%;border-radius:5%}
 html[data-theme="festive"] .letter{background:linear-gradient(#e8344d,#b81d33);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
 html[data-theme="mint"]{--page:#e4f3ef;--card:#fff;--ink:#12332e;--navy:#0f766e;--navy2:#0b5e58;--red:#f26b1d;--soft:#5b7a74;--line:#d3e8e2;--chip:#eff7f5;--chipOn:#d6f1ea;--row:#edf6f3;--shadow:0 1px 2px rgba(15,60,50,.06),0 6px 20px rgba(15,60,50,.07);--on:#fff}
 html[data-theme="night"]{color-scheme:dark;--page:#0d1424;--card:#18223a;--ink:#e6ecf5;--navy:#4cc3f5;--navy2:#2fb0e8;--red:#f472b6;--soft:#97a3b8;--line:#2b3753;--chip:#212d48;--chipOn:#1d3d63;--row:#232f4b;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25);--on:#0d1424}
@@ -54,5 +63,5 @@ html[data-theme="night"] .ball{background:#fff}
 .sw{width:30px;height:20px;border-radius:6px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;flex:none;border:1px solid rgba(0,0,0,.1)}
 
 /* uploaded photos on the board and on player cards: fill the tile */
-.chip img.photo{object-fit:cover;object-position:50% 30%}
-.cell img.photo{object-fit:cover;object-position:50% 30%;border-radius:8px}
+.chip img.photo{object-fit:cover}
+.cell img.photo{object-fit:cover;border-radius:8px}

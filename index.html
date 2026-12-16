@@ -334,7 +334,7 @@ $("overBtn").onclick = () => $("over").classList.add("hide");
 /* networking: this page is the room */
 const conns = new Set();
 // every message carries the character signature; the full list goes with the first message to each player
-const payload = full => ({ t: "state", round: state.round, drawn: state.drawn, winners: state.winners, theme: B.currentTheme(), sig: B.sig(), ...(full ? { chars: B.getChars() } : {}) });
+const payload = full => ({ t: "state", round: state.round, drawn: state.drawn, winners: state.winners, theme: B.currentTheme(), frame: B.frame(), sig: B.sig(), ...(full ? { chars: B.getChars() } : {}) });
 function broadcast() { const m = payload(); conns.forEach(c => { try { if (c.open) c.send(m); } catch (e) {} }); }
 let hostId = B.store.get("bbh-host-id") || ("bingobh-" + B.rid(10));
 let peer, takenTries = 0, opening = false;

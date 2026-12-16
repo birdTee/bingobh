@@ -60,10 +60,15 @@ export function cleanConfig(input) {
     if (Number.isInteger(d) && d >= 1 && d <= 75) o.d = d;
     if (typeof c.name === "string" && c.name.trim()) o.name = c.name.trim().slice(0, 40);
     if (okUrl(c.url)) o.url = c.url;
+    if (okUrl(c.src)) o.src = c.src;
+    if (c.crop && typeof c.crop === "object") {
+      const x = Number(c.crop.x), y = Number(c.crop.y), z = Number(c.crop.z);
+      if ([x, y, z].every(Number.isFinite)) o.crop = { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)), z: Math.min(5, Math.max(1, z)) };
+    }
     chars.push(o);
   }
   if (chars.length < MIN_SLOTS) throw new Error(`need at least ${MIN_SLOTS} characters`);
-  return { chars, updated: new Date().toISOString() };
+  return { chars, frame: input?.frame === "square" ? "square" : "circle", updated: new Date().toISOString() };
 }
 
 export async function saveConfig(cfg) {
@@ -72,7 +77,7 @@ export async function saveConfig(cfg) {
   });
   // drop older config files and images no longer used by any slot
   const old = (await allBlobs(CONFIG_PREFIX)).filter(b => b.url !== r.url).map(b => b.url);
-  const used = new Set((cfg.chars || []).map(i => i.url).filter(Boolean));
+  const used = new Set((cfg.chars || []).flatMap(i => [i.url, i.src]).filter(Boolean));
   const unused = (await allBlobs("chars/")).filter(b => !used.has(b.url)).map(b => b.url);
   const gone = [...old, ...unused];
   if (gone.length) await del(gone);

@@ -162,6 +162,7 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
 
   function onState(m) {
     if (!m || m.t !== "state" || typeof m.round !== "string") return;
+    if (m.frame && m.frame !== B.frame()) B.setFrame(m.frame);
     if (m.theme && B.themeOk(m.theme) && m.theme !== (document.documentElement.getAttribute("data-theme") || "minimal")) B.applyTheme(m.theme);
     // use the host's character list so everyone in the room has the same pictures and numbers
     let changed = false;

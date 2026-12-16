@@ -27,6 +27,8 @@ window.BINGO = (() => {
       if (Number.isInteger(d) && d >= 1 && d <= 75) o.d = d;
       if (typeof c.name === "string" && c.name.trim()) o.name = c.name.trim().slice(0, 40);
       if (typeof c.url === "string" && /^https:\/\//.test(c.url)) o.url = c.url;
+      if (typeof c.src === "string" && /^https:\/\//.test(c.src)) o.src = c.src;     // full photo, for re-cropping on the admin page
+      if (c.crop && typeof c.crop === "object") { const k = ["x", "y", "z"].map(q => Number(c.crop[q])); if (k.every(Number.isFinite)) o.crop = { x: k[0], y: k[1], z: k[2] }; }
       out.push(o);
     }
     return out.length >= MIN ? out : null;
@@ -108,6 +110,7 @@ window.BINGO = (() => {
     fetch("/api/config", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(cfg => {
       if (!cfg) return;
       setChars(Array.isArray(cfg.chars) ? cfg.chars : fromLegacy(cfg.items));
+      if (window.BINGO) window.BINGO.setFrame(cfg.frame);
     }).catch(() => {}),
     new Promise(r => setTimeout(r, 4000))
   ]);
@@ -128,5 +131,10 @@ window.BINGO = (() => {
   };
   const currentTheme = () => { try { const t = JSON.parse(localStorage.getItem(THEME_KEY)); return themeOk(t) ? t : "minimal"; } catch (e) { return "minimal"; } };
   applyTheme(currentTheme());
-  return { THEMES, applyTheme, currentTheme, themeOk, CH, DEFAULT_CH, defaultSrc, srcOf, fallback, MIN, MAX, COLS, count, getChars, setChars, cleanChars, fromLegacy, sig, colOf, ready, L, letter, img, lineOf, validCard, newCard, store, rid, toast, overlay, ball, PEER_OPTS };
+  // frame of the big picture: "circle" (default) or "square", set on the admin page
+  let FRAME = "circle";
+  const setFrame = f => { FRAME = f === "square" ? "square" : "circle"; document.documentElement.setAttribute("data-frame", FRAME); return FRAME; };
+  const frame = () => FRAME;
+  setFrame(FRAME);
+  return { setFrame, frame, THEMES, applyTheme, currentTheme, themeOk, CH, DEFAULT_CH, defaultSrc, srcOf, fallback, MIN, MAX, COLS, count, getChars, setChars, cleanChars, fromLegacy, sig, colOf, ready, L, letter, img, lineOf, validCard, newCard, store, rid, toast, overlay, ball, PEER_OPTS };
 })();
