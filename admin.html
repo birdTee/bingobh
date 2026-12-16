@@ -43,10 +43,11 @@ body{min-height:100vh}
 .tag{position:absolute;top:8px;right:8px;z-index:1;font-size:11px;border-radius:99px;padding:1px 8px;background:#e6edfb;color:var(--navy)}
 .tag.new{background:#fdecef;color:var(--red)}
 .slot input.name{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:14px;width:100%}
+/* icon buttons: fit any slot width; the meaning is in the tooltip and aria-label */
 .slot .acts{display:flex;gap:6px}
-.slot .acts .btn{flex:1;justify-content:center}
-.slot .acts .del{flex:0 0 auto;padding:0 9px}
-.slot .acts .del.sure{flex:1;background:var(--red);color:#fff;border-color:var(--red)}
+.slot .acts .btn{flex:1;justify-content:center;padding:0;min-width:0}
+.slot .acts .btn img{width:22px;height:22px;object-fit:contain;display:block}
+.slot .acts .del.sure{flex:2;background:var(--red);color:#fff;border-color:var(--red);font-size:12px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .login{max-width:380px;margin:12vh auto;text-align:center}
 .login input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin:14px 0 10px}
@@ -322,6 +323,7 @@ $("editGo").onclick = async () => {
 };
 
 /* ---------- grid ---------- */
+const ICON = Object.fromEntries(["pick", "adjust", "reset", "del"].map(k => [k, `<img src="ui/a-${k}.webp" alt="" aria-hidden="true">`]));
 function slotHTML(c) {
   const id = c.id;
   return `<div class="slot" id="s${id}" data-id="${id}">
@@ -329,10 +331,10 @@ function slotHTML(c) {
     <div class="pic" id="p${id}" title="คลิกเพื่อเปลี่ยนรูป"><img alt=""></div>
     <input class="name" id="nm${id}" maxlength="40">
     <div class="acts">
-      <button class="btn sec sm" data-act="pick" id="k${id}">เปลี่ยนรูป</button>
-      <button class="btn sec sm" data-act="adjust" id="a${id}" title="เลื่อนหรือซูมภาพในกรอบ">ปรับตำแหน่ง</button>
-      <button class="btn warn sm" data-act="reset" id="r${id}">คืนค่าเดิม</button>
-      <button class="btn warn sm del" data-act="del" id="d${id}" title="ลบคาแรคเตอร์นี้" aria-label="ลบ"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+      <button class="btn sec sm" data-act="pick" id="k${id}" title="เปลี่ยนรูป" aria-label="เปลี่ยนรูป">${ICON.pick}</button>
+      <button class="btn sec sm" data-act="adjust" id="a${id}" title="ปรับตำแหน่ง (เลื่อน/ซูมภาพในกรอบ)" aria-label="ปรับตำแหน่ง">${ICON.adjust}</button>
+      <button class="btn sec sm" data-act="reset" id="r${id}" title="คืนค่าเดิม" aria-label="คืนค่าเดิม">${ICON.reset}</button>
+      <button class="btn sec sm del" data-act="del" id="d${id}" title="ลบคาแรคเตอร์นี้" aria-label="ลบ">${ICON.del}</button>
     </div></div>`;
 }
 function refreshSlot(id) {
@@ -354,7 +356,6 @@ function refreshSlot(id) {
   t.className = "tag" + (dirty || (!c.url && !c.d) ? " new" : ""); t.classList.toggle("hide", !t.textContent);
   $("r" + id).classList.toggle("hide", !c.url && !c.name);
   $("a" + id).classList.toggle("hide", !c.url);
-  $("k" + id).textContent = c.url ? "เปลี่ยน" : "เปลี่ยนรูป";
   $("d" + id).disabled = draft.length <= MIN;
   applyFilter(c);
 }
@@ -412,7 +413,7 @@ $("grid").addEventListener("click", e => {
     // two taps to delete, so one slip doesn't remove a character
     if (btn.classList.contains("sure")) { delChar(id); return; }
     btn.classList.add("sure"); btn.innerHTML = "ยืนยันลบ";
-    setTimeout(() => { if (btn.isConnected) { btn.classList.remove("sure"); btn.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'; } }, 3000);
+    setTimeout(() => { if (btn.isConnected) { btn.classList.remove("sure"); btn.innerHTML = ICON.del; } }, 3000);
     return;
   }
   if (act === "pick" || e.target.closest(".pic")) { if (busy.has(id)) return; pickFor = id; $("oneFile").value = ""; $("oneFile").click(); }
