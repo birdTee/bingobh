@@ -199,7 +199,9 @@ async function toSquare(file) {
   const mode = $("fitMode").value;
   const k = mode === "cover" ? Math.max(S / bmp.width, S / bmp.height) : Math.min(S / bmp.width, S / bmp.height);
   const w = bmp.width * k, h = bmp.height * k;
-  g.drawImage(bmp, (S - w) / 2, (S - h) / 2, w, h);
+  // tall photos (phone, Facebook, LINE) keep more of the top, where faces usually are
+  const y = h > S ? (S - h) * 0.3 : (S - h) / 2;
+  g.drawImage(bmp, (S - w) / 2, y, w, h);
   let data = cv.toDataURL("image/webp", 0.86);
   if (!data.startsWith("data:image/webp")) data = cv.toDataURL("image/jpeg", 0.88);
   return data;

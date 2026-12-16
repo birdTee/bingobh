@@ -50,6 +50,7 @@ window.BINGO = (() => {
   const srcOf = n => SRC[n - 1] || fallback(n);
   const img = n => {
     const i = new Image(); i.alt = CH[n - 1] || ""; i.src = srcOf(n);
+    if (CHARS[n - 1] && CHARS[n - 1].url) i.className = "photo";   // uploaded photo: crop to fill instead of fitting a cut-out
     i.onerror = () => { i.onerror = null; i.src = fallback(n); };
     return i;
   };
