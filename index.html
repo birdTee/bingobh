@@ -127,10 +127,10 @@ body.focus #stage{height:100%}
 body.focus .stagein{justify-content:center}
 @media (orientation:portrait),(max-aspect-ratio:5/4){
   body.focus{overflow:hidden}
-  /* upright: the card wraps the circle, name and buttons and sits in the middle of the screen */
-  body.focus main{height:100%;grid-template-rows:auto;align-content:center}
-  body.focus #stage{height:auto;padding:calc(var(--gap) * 2) var(--gap)}
-  body.focus .stagein{gap:calc(var(--gap) * 1.6)}
+  /* upright: the card fills the screen; the space above the circle, between the circle and the buttons,
+     and below the buttons is shared equally */
+  body.focus main{height:100%;grid-template-rows:minmax(0,1fr);align-content:stretch}
+  body.focus .stagein{height:100%;gap:0;justify-content:space-evenly}
   body.focus{--t-no:clamp(32px,min(10.5vw,6.5vh),80px);--btn:clamp(50px,min(13.5vw,8.2vh),92px);--t-btn:clamp(19px,min(5.4vw,3.4vh),34px)}
 }
 .ib.on{background:var(--navy);color:var(--on);border-color:var(--navy)}
@@ -245,10 +245,11 @@ function fitBall() {
     // only the drawing panel is showing: pin the panel to the measured visible height (not the CSS one,
     // which some phone browsers report taller), so the circle and buttons sit in the middle of what is seen
     const pad = parseFloat(getComputedStyle(main).paddingTop) || 8;
+    st.style.height = Math.max(200, Math.floor(visH() - 2 * pad)) + "px";   // measured visible height, not the CSS one
     const cs = getComputedStyle(st), side = document.querySelector(".side");
-    const gap = parseFloat(getComputedStyle(document.querySelector(".stagein")).rowGap) || 8;
-    // room for the circle: the measured visible height minus the page margin, card padding, name/buttons and gap
-    const avail = Math.floor(visH()) - 2 * pad - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - side.offsetHeight - gap - 4;
+    // room for the circle, keeping at least three small gaps (top, middle, bottom) for the even spacing
+    const minGap = Math.max(10, visH() * 0.025);
+    const avail = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - side.offsetHeight - 3 * minGap;
     root.style.setProperty("--ballpx", Math.max(90, Math.min(maxW, Math.floor(avail))) + "px");
     return;
   }
