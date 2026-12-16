@@ -220,21 +220,26 @@ function fit() {
     let d = document.getElementById("dbg");
     if (!d) { d = document.createElement("div"); d.id = "dbg"; d.style.cssText = "position:fixed;left:4px;bottom:4px;z-index:99;background:#000c;color:#fff;font:12px monospace;padding:6px;border-radius:6px"; document.body.append(d); }
     const t = document.createElement("div"); t.style.height = "100svh"; document.body.append(t); const svh = t.offsetHeight; t.style.height = "100dvh"; const dvh = t.offsetHeight; t.remove();
-    d.textContent = `inner ${innerHeight} vv ${window.visualViewport ? Math.round(visualViewport.height) : "-"} client ${document.documentElement.clientHeight} svh ${svh} dvh ${dvh} screen ${screen.width}x${screen.height} dpr ${devicePixelRatio} main ${Math.round(document.querySelector("main").getBoundingClientRect().bottom)}`;
+    d.textContent = `inner ${innerHeight} vv ${window.visualViewport ? Math.round(visualViewport.height) : "-"} client ${document.documentElement.clientHeight} svh ${svh} dvh ${dvh} screen ${screen.width}x${screen.height} dpr ${devicePixelRatio} main ${Math.round(document.querySelector("main").getBoundingClientRect().bottom)} stage ${Math.round($("stage").getBoundingClientRect().top)}-${Math.round($("stage").getBoundingClientRect().bottom)} scroll ${Math.round(document.body.scrollTop)}`;
   }
 }
 /* upright screens: the circle gets exactly the height that is left over */
 const upright = matchMedia("(orientation:portrait),(max-aspect-ratio:5/4)");
 function fitBall() {
   const root = document.documentElement;
+  $("stage").style.height = "";
   if (!upright.matches) { root.style.removeProperty("--ballpx"); return; }
   const h = Math.round(visH()), main = document.querySelector("main"), ball = $("ball"), box = document.querySelector(".ballbox");
   const maxW = Math.floor(box.getBoundingClientRect().width);
   root.style.removeProperty("--ballpx");   // start from the default each time, so the circle can also shrink
   let size = parseFloat(getComputedStyle(ball).width) || 200;
+  const st = $("stage");
   if (document.body.classList.contains("focus")) {
-    // only the drawing panel is showing: the circle takes all the height that the name and buttons leave
-    const st = $("stage"), cs = getComputedStyle(st), side = document.querySelector(".side");
+    // only the drawing panel is showing: pin the panel to the measured visible height (not the CSS one,
+    // which some phone browsers report taller), so the circle and buttons sit in the middle of what is seen
+    const pad = parseFloat(getComputedStyle(main).paddingTop) || 8;
+    st.style.height = Math.max(200, Math.floor(visH() - 2 * pad)) + "px";
+    const cs = getComputedStyle(st), side = document.querySelector(".side");
     const gap = parseFloat(getComputedStyle(document.querySelector(".stagein")).rowGap) || 8;
     const avail = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - side.offsetHeight - gap - 4;
     root.style.setProperty("--ballpx", Math.max(90, Math.min(maxW, Math.floor(avail))) + "px");
@@ -306,6 +311,7 @@ function setFocus(on) {
   $("focusBtn").setAttribute("aria-label", on ? "แสดงผลด้านล่าง" : "ซ่อนผลด้านล่าง");
   $("focusArrow").setAttribute("d", on ? "m9 12 3-3 3 3" : "m9 9 3 3 3-3");
   B.store.set("bbh-focus", on);
+  scrollTo(0, 0); document.body.scrollTop = 0;   // a page scrolled in normal mode must not push the panel down
   requestAnimationFrame(() => { try { fitAll(); } catch (e) {} });
 }
 $("focusBtn").onclick = () => setFocus(!document.body.classList.contains("focus"));
