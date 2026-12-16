@@ -120,6 +120,7 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
 @media (orientation:landscape) and (min-aspect-ratio:5/4) and (min-height:600px){ .chip b{display:block;position:absolute;left:3px;top:0;font-size:clamp(8px,1.2vmin,12px);color:var(--soft);font-weight:500} }
 .hidden{display:none!important}
 /* ---- focus mode: hide the QR and the board so the draw fills the screen ---- */
+#stage{overflow:clip}   /* the light rays are bigger than the card: clip them without making the card scrollable */
 body.focus #qrCard,body.focus #boardCard{display:none}
 body.focus main{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);grid-template-areas:"stage"}
 body.focus #stage{height:100%}
