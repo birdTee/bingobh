@@ -67,6 +67,13 @@ window.FX = (() => {
       for (let k = 0; k < 6; k++) tone(1568 + k * 260, .12 + k * .04, .12, "sine", .04);
       hit(.1, .6, .08, 7000, "highpass", .7);
     },
+    // player page
+    chime() { tone(988, 0, .18, "sine", .12); tone(1319, .09, .3, "sine", .12); tone(1976, .09, .2, "sine", .03); },   // a new picture was drawn
+    coin() { tone(2093, 0, .09, "triangle", .12); tone(2637, .04, .16, "sine", .1); tone(3136, .07, .22, "sine", .05); hit(0, .05, .06, 6000, "highpass", 1); },   // coin dropped
+    unmark() { tone(520, 0, .09, "sine", .1, 330); },   // coin taken off
+    buzz() { tone(150, 0, .22, "square", .07); tone(110, .02, .26, "sawtooth", .05); },   // that picture is not drawn yet
+    line() { [659, 784, 988, 1319].forEach((f, i) => tone(f, i * .07, .3, "triangle", .14)); hit(.28, .7, .12, 6000, "highpass", .7); },   // five in a row
+    lose() { [523, 494, 440].forEach((f, i) => tone(f, i * .16, .3, "triangle", .1)); },   // someone else won
     click() { tone(660, 0, .06, "sine", .1); }
   };
 
