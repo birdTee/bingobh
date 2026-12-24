@@ -95,7 +95,10 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
 } else {
   const KEY = "bbh-me-" + hostId;
   let me = B.store.get(KEY) || { pid: B.rid(12), nick: B.store.get("bbh-nick") || "", round: null, card: B.newCard(), marks: [] };
-  let game = { round: null, drawn: [], winners: [] };
+  let game = { round: null, drawn: [], winners: [], guess: false, revealed: [] };
+  // guess mode (set by the host): a name stays hidden until the host reveals it
+  const hidden = n => game.guess && !game.revealed.includes(n);
+  const nameOf = n => hidden(n) ? "ภาพนี้" : B.CH[n - 1];
   let conn = null, peer = null, wonShown = false, lastWinners = 0;
   const save = () => { B.store.set(KEY, me); B.store.set("bbh-nick", me.nick); };
   save();
@@ -115,8 +118,8 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
       if (n === 0) { b.classList.add("free"); b.textContent = "FREE"; }
       else {
         const s = document.createElement("span"); s.className = "n"; s.textContent = B.letter(n) + n;
-        const t = document.createElement("small"); t.textContent = B.CH[n - 1];
-        b.append(s, B.img(n), t); b.setAttribute("aria-label", B.CH[n - 1]);
+        const t = document.createElement("small"); t.textContent = hidden(n) ? "?" : B.CH[n - 1];
+        b.append(s, B.img(n), t); b.setAttribute("aria-label", hidden(n) ? B.letter(n) + n : B.CH[n - 1]);
         if (me.marks.includes(i)) { const c = document.createElement("div"); c.className = "coin"; c.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>'; b.append(c); b.setAttribute("aria-pressed", "true"); }
       }
       if (win.includes(i)) b.classList.add("win");
@@ -126,7 +129,7 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
   function renderGame() {
     const d = game.drawn, last = d[d.length - 1];
     B.ball($("mini"), last);
-    $("miniName").textContent = last ? B.letter(last) + " " + last + " · " + B.CH[last - 1] : "รอโฮสต์สุ่มภาพ";
+    $("miniName").textContent = last ? B.letter(last) + " " + last + " · " + (hidden(last) ? "ใครเอ่ย? 🤔" : B.CH[last - 1]) : "รอโฮสต์สุ่มภาพ";
     $("pDrawn").textContent = d.length;
     const w = game.winners || [], ban = $("winBanner");
     if (w.length) {
@@ -151,7 +154,7 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
     else {
       if (!game.drawn.includes(n)) {
         b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
-        B.toast(B.CH[n - 1] + " ยังไม่ถูกสุ่มออกมา วางเหรียญไม่ได้"); return;
+        B.toast(nameOf(n) + " ยังไม่ถูกสุ่มออกมา วางเหรียญไม่ได้"); return;
       }
       me.marks = [...me.marks, i];
     }
@@ -169,7 +172,11 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
     if (Array.isArray(m.chars) && m.sig !== B.sig()) changed = B.setChars(m.chars);
     if (m.sig && m.sig !== B.sig() && !Array.isArray(m.chars)) { send("hello"); return; }   // ask the host for the full list
     $("pTotal").textContent = B.count();
-    game = { round: m.round, drawn: Array.isArray(m.drawn) ? m.drawn.filter(Number.isInteger) : [], winners: Array.isArray(m.winners) ? m.winners : [] };
+    const hidSig = g => g.guess ? g.revealed.join(",") : "-";
+    const before = hidSig(game);
+    game = { round: m.round, drawn: Array.isArray(m.drawn) ? m.drawn.filter(Number.isInteger) : [], winners: Array.isArray(m.winners) ? m.winners : [],
+             guess: m.guess === true, revealed: Array.isArray(m.revealed) ? m.revealed.filter(Number.isInteger) : [] };
+    if (hidSig(game) !== before) changed = true;   // names on the card follow what the host has revealed
     if (me.round !== game.round || !B.validCard(me.card)) {
       const fresh = me.round !== null;
       me.round = game.round; me.card = B.newCard(); me.marks = []; wonShown = false; lastWinners = 0; save(); renderCard(); send();

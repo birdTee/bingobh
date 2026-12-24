@@ -120,6 +120,12 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
 @media (orientation:landscape) and (min-aspect-ratio:5/4) and (min-height:600px){ .chip b{display:block;position:absolute;left:3px;top:0;font-size:clamp(8px,1.2vmin,12px);color:var(--soft);font-weight:500} }
 .hidden{display:none!important}
 /* ---- focus mode: hide the QR and the board so the draw fills the screen ---- */
+.revealBtn{font:inherit;font-size:.62em;line-height:1;display:inline-flex;align-items:center;gap:.35em;padding:.3em .8em;border:0;border-radius:999px;background:var(--navy);color:var(--on);cursor:pointer;animation:askpulse 1.4s ease-in-out infinite;max-width:100%}
+.revealBtn .ic{width:1em;height:1em}
+@keyframes askpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--navy) 45%,transparent)}50%{box-shadow:0 0 0 .35em transparent}}
+.adm.on{background:var(--navy);color:var(--on);border-color:var(--navy)}
+/* short upright screens: the three small buttons show icons only so the QR card keeps one row */
+@media (orientation:portrait) and (max-height:620px),(max-aspect-ratio:5/4) and (max-height:620px){ .adm .lbl{display:none} .adm{padding:4px 9px} .adm svg{width:1.3em;height:1.3em} }
 #stage{overflow:clip}   /* the light rays are bigger than the card: clip them without making the card scrollable */
 body.focus #qrCard,body.focus #boardCard{display:none}
 body.focus main{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);grid-template-areas:"stage"}
@@ -185,7 +191,7 @@ body.focus .stagein{justify-content:center}
     <div class="qrbox"><div class="qr" id="qr"><span class="hint">กำลังสร้าง QR…</span></div></div>
     <div class="info">
       <p class="ttl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4M21 17v4"/></svg>สแกนเพื่อเล่น</p>
-      <div class="crow"><span class="conn" id="conn">กำลังเปิดห้อง…</span><a class="adm" href="/admin" target="_blank" rel="noopener" title="หลังบ้าน: จัดการภาพคาแรคเตอร์"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Admin</a><button class="adm" id="themeBtn" type="button" aria-haspopup="true" title="เลือกธีม"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.8-.4-1.1.3-2.2 1.5-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg>ธีม</button></div>
+      <div class="crow"><span class="conn" id="conn">กำลังเปิดห้อง…</span><a class="adm" href="/admin" target="_blank" rel="noopener" title="หลังบ้าน: จัดการภาพคาแรคเตอร์" aria-label="Admin"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Admin</span></a><button class="adm" id="themeBtn" type="button" aria-haspopup="true" title="เลือกธีม" aria-label="ธีม"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.8-.4-1.1.3-2.2 1.5-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg><span class="lbl">ธีม</span></button><button class="adm" id="guessBtn" type="button" aria-pressed="false" aria-label="เดาก่อน" title="เดาก่อน: ขึ้นรูปและรหัสก่อน กดเฉลยชื่อทีหลัง"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><path d="M12 18h.01"/><circle cx="12" cy="12" r="10"/></svg><span class="lbl">เดาก่อน</span></button></div>
       <div class="prow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A5 5 0 0 1 21 19"/></svg>ผู้เล่น <span id="pCount">0</span> คน</div>
       <div class="players" id="players"></div>
       <div class="link" id="link"></div>
@@ -275,6 +281,24 @@ let state = B.store.get("bbh-state") || { round: B.rid(), drawn: [], winners: []
 if (state.sig !== B.sig() || state.drawn.some(n => n > N)) state = { round: B.rid(), drawn: [], winners: [], sig: B.sig() };
 const players = {};
 const save = () => B.store.set("bbh-state", state);
+/* guess mode: the picture and code come first, the host reveals the name with a button */
+if (!Array.isArray(state.revealed)) state.revealed = [...state.drawn];
+let guess = B.store.get("bbh-guess") === true;
+const hidden = n => guess && !!n && !state.revealed.includes(n);
+function setGuess(on) {
+  guess = on; B.store.set("bbh-guess", on);
+  if (on) state.revealed = [...state.drawn];   // names already shown stay shown
+  $("guessBtn").classList.toggle("on", on); $("guessBtn").setAttribute("aria-pressed", on);
+  save(); render(); broadcast();
+}
+function reveal() {
+  const last = state.drawn[state.drawn.length - 1];
+  if (!hidden(last)) return;
+  state.revealed = [...state.revealed, last]; save(); render(); broadcast();
+  const call = document.querySelector(".call"); call.classList.remove("pop"); void call.offsetWidth; call.classList.add("pop");
+  sfx.unveil(); fx.burst($("callName"), 60);
+  setTimeout(() => call.classList.remove("pop"), 700);
+}
 save();
 
 /* board: 5 lines (B I N G O), one chip per character */
@@ -324,6 +348,8 @@ function setFocus(on) {
 }
 $("focusBtn").onclick = () => setFocus(!document.body.classList.contains("focus"));
 setFocus(B.store.get("bbh-focus") === true);
+$("guessBtn").onclick = () => setGuess(!guess);
+$("guessBtn").classList.toggle("on", guess); $("guessBtn").setAttribute("aria-pressed", guess);
 
 /* the name is as big as the number; a long name shrinks (down to 55%) so it stays on one line */
 function fitName() {
@@ -341,8 +367,11 @@ function render() {
   if (!spinning) {
     B.ball($("ball"), last);
     $("callNo").innerHTML = last ? `<span>${B.letter(last)}</span> ${last}` : "พร้อมเล่น";
-    $("callName").textContent = last ? B.CH[last - 1] : "";
-    fitName();
+    if (hidden(last)) {
+      $("callName").style.fontSize = "";
+      $("callName").innerHTML = '<button class="revealBtn" id="revealBtn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>เฉลยชื่อ</button>';
+      $("revealBtn").onclick = reveal;
+    } else { $("callName").textContent = last ? B.CH[last - 1] : ""; fitName(); }
   }
   $("drawBtn").disabled = d.length >= N || spinning;
   $("drawTxt").textContent = d.length >= N ? "ภาพหมดแล้ว" : "สุ่มภาพ";
@@ -409,6 +438,9 @@ $("drawBtn").onclick = async () => {
   }
   ball.classList.remove("spin"); stage.classList.remove("rolling"); call.classList.remove("rolling");
   spinning = false;
+  const prev = state.drawn[state.drawn.length - 1];
+  if (prev && !state.revealed.includes(prev)) state.revealed = [...state.revealed, prev];   // drawing on reveals the previous name
+  if (!guess) state.revealed = [...state.revealed, pick];
   state.drawn = [...state.drawn, pick]; save(); render(); broadcast();
   setTimeout(checkWinners, 900);   // let the reveal play before a win is announced
   // reveal: pop, flash, light burst, confetti, crash + fanfare
@@ -421,7 +453,7 @@ $("newGameBtn").onclick = () => $("confirm").classList.remove("hide");
 $("cNo").onclick = () => $("confirm").classList.add("hide");
 $("cYes").onclick = () => {
   $("confirm").classList.add("hide");
-  state = { round: B.rid(), drawn: [], winners: [], sig: B.sig() }; save();
+  state = { round: B.rid(), drawn: [], winners: [], revealed: [], sig: B.sig() }; save();
   for (const k in players) if (!players[k].online) delete players[k];
   render(); broadcast();
 };
@@ -431,7 +463,7 @@ $("overBtn").onclick = () => $("over").classList.add("hide");
 /* networking: this page is the room */
 const conns = new Set();
 // every message carries the character signature; the full list goes with the first message to each player
-const payload = full => ({ t: "state", round: state.round, drawn: state.drawn, winners: state.winners, theme: B.currentTheme(), frame: B.frame(), sig: B.sig(), ...(full ? { chars: B.getChars() } : {}) });
+const payload = full => ({ t: "state", round: state.round, drawn: state.drawn, winners: state.winners, theme: B.currentTheme(), frame: B.frame(), guess, revealed: state.revealed, sig: B.sig(), ...(full ? { chars: B.getChars() } : {}) });
 function broadcast() { const m = payload(); conns.forEach(c => { try { if (c.open) c.send(m); } catch (e) {} }); }
 let hostId = B.store.get("bbh-host-id") || ("bingobh-" + B.rid(10));
 let peer, takenTries = 0, opening = false;

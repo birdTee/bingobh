@@ -61,6 +61,12 @@ window.FX = (() => {
       hit(.8, 1.6, .2, 6000, "highpass", .7);
       for (let k = 0; k < 14; k++) hit(.9 + k * .09 + Math.random() * .05, .12, .05 + Math.random() * .05, 1200 + Math.random() * 1500, "bandpass", 2);
     },
+    // the name is revealed: a quick rising "ta-da" with a shimmer
+    unveil() {
+      tone(392, 0, .12, "triangle", .14); tone(784, .1, .5, "triangle", .16); tone(1175, .1, .45, "sine", .06);
+      for (let k = 0; k < 6; k++) tone(1568 + k * 260, .12 + k * .04, .12, "sine", .04);
+      hit(.1, .6, .08, 7000, "highpass", .7);
+    },
     click() { tone(660, 0, .06, "sine", .1); }
   };
 
