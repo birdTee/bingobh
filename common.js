@@ -93,7 +93,13 @@ window.BINGO = (() => {
   let tt;
   const toast = t => { const e = document.getElementById("toast"); e.textContent = t; e.classList.remove("hide"); clearTimeout(tt); tt = setTimeout(() => e.classList.add("hide"), 2400); };
   const overlay = (title, text) => { document.getElementById("overTitle").textContent = title; document.getElementById("overText").textContent = text; document.getElementById("over").classList.remove("hide"); };
-  const ball = (el, n) => { el.innerHTML = ""; if (!n) el.innerHTML = '<div class="q">?</div>'; else el.append(img(n)); };
+  // show picture n in a circle; does nothing if that picture is already there (no reload, no flicker)
+  const ball = (el, n) => {
+    const k = n ? srcOf(n) : "?";
+    if (el.dataset.k === k && el.firstElementChild) return;
+    el.dataset.k = k; el.innerHTML = "";
+    if (!n) el.innerHTML = '<div class="q">?</div>'; else el.append(img(n));
+  };
   // เซิร์ฟเวอร์ STUN สาธารณะช่วยให้ต่อกันได้ข้ามเครือข่าย
   const PEER_OPTS = { debug: 1, config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:global.stun.twilio.com:3478" }] } };
   // load names/images set on the admin page; the game starts with the defaults if this fails or is slow

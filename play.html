@@ -28,9 +28,12 @@ h1{margin:0;font-size:18px;font-weight:600;color:var(--navy);flex:1}
 .letters .letter{width:min(100%,40px);margin:0 auto;font-size:18px}
 .cells{margin-top:6px}
 .cell{aspect-ratio:1;background:var(--card);border:1px solid var(--line);border-radius:10px;position:relative;padding:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ink);overflow:hidden}
-.cell img{width:84%;height:68%;object-fit:contain}
-.cell small{font-size:clamp(9px,2.4vw,12px);line-height:1.1;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 2px;color:var(--soft)}
-.cell .n{position:absolute;top:2px;left:5px;font-size:10px;color:#9aa1ae}
+/* the picture fills the cell; the code sits on a small tag in the corner */
+.cell img{width:92%;height:92%;object-fit:contain}
+.cell img.photo{width:100%;height:100%;object-fit:cover;border-radius:0}
+.cell .n{position:absolute;top:3px;left:3px;font-size:clamp(9px,2.6vw,12px);line-height:1;padding:2px 4px;border-radius:6px;background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--ink);font-weight:600;z-index:1}
+.cell .coin{display:none}
+.cell.marked .coin{display:grid}
 .cell.free{background:var(--row);color:var(--navy);font-weight:700;font-size:clamp(13px,3.6vw,18px);letter-spacing:.5px}
 .coin{position:absolute;inset:14%;border-radius:50%;background:var(--navy);opacity:.9;display:grid;place-items:center;color:var(--on);animation:drop .2s ease-out}
 .coin svg{width:55%;height:55%;stroke-width:3}
@@ -40,6 +43,25 @@ h1{margin:0;font-size:18px;font-weight:600;color:var(--navy);flex:1}
 .cell.shake{animation:shake .35s}
 @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .rules{margin-top:12px}
+.help{flex:none;width:34px;height:34px;min-height:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--navy);display:grid;place-items:center;padding:0;cursor:pointer}
+.help svg{width:20px;height:20px}
+/* phones and small tablets: everything on one screen. The card area gets the height that is left;
+   --cell (set by fitPage) makes the 5x5 grid as big as fits both ways */
+@media (max-width:820px){
+  html,body{height:100%}
+  body{height:var(--vh,100svh);overflow:hidden;display:flex;flex-direction:column}
+  header .wrap{padding-block:6px}
+  main.wrap{flex:1;min-height:0;width:100%;padding:8px 6px 8px}
+  #game{height:100%;display:flex;flex-direction:column;gap:8px}
+  #nick{flex:none;min-height:40px;margin:0}
+  .now{flex:none;margin:0;padding:8px 10px;gap:10px}
+  .now .ball{width:var(--mini,64px)}
+  .cardbox{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px}
+  .letters,.cells{width:calc(var(--cell,60px) * 5 + 4 * var(--cg,5px));gap:var(--cg,5px)}
+  .letters .letter{width:min(100%,calc(var(--cell,60px) * .62));font-size:clamp(14px,calc(var(--cell,60px) * .3),22px)}
+  .cells{margin-top:6px}
+  .rules{display:none}
+}
 .join{max-width:420px;margin:40px auto;text-align:center}
 .join .badge{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:#e6edfb;color:var(--navy)}
 .join .badge svg{width:34px;height:34px}
@@ -49,6 +71,7 @@ h1{margin:0;font-size:18px;font-weight:600;color:var(--navy);flex:1}
 <header><div class="wrap">
   <h1>บิงโกคาแรคเตอร์</h1>
   <span class="conn" id="conn">กำลังเชื่อมต่อ…</span>
+  <button class="help" id="helpBtn" type="button" aria-label="วิธีเล่น" title="วิธีเล่น"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><path d="M12 18h.01"/></svg></button>
 </div></header>
 <div class="banner hide" id="winBanner"></div>
 
@@ -88,6 +111,23 @@ BINGO.ready.then(() => {
 const B = BINGO, $ = id => document.getElementById(id);
 const hostId = decodeURIComponent(location.hash.slice(1));
 $("overBtn").onclick = () => $("over").classList.add("hide");
+$("helpBtn").onclick = () => B.overlay("วิธีเล่น", "ดูภาพที่โฮสต์สุ่มบนจอ แล้วแตะช่องที่มีภาพเดียวกันเพื่อวางเหรียญ วางได้เฉพาะภาพที่ออกแล้วเท่านั้น เรียงครบ 5 ช่องแนวนอน แนวตั้ง หรือแนวทแยงก่อนคือผู้ชนะ ช่องกลางเป็นช่องฟรี แตะเหรียญซ้ำเพื่อเอาออก");
+/* fit the page to the visible screen (phones): the 5x5 grid takes all the room that is left */
+function fitPage() {
+  if (!matchMedia("(max-width:820px)").matches) return;
+  const vv = window.visualViewport, h = Math.round(Math.min(innerHeight, document.documentElement.clientHeight, vv ? vv.height : innerHeight));
+  const root = document.documentElement; root.style.setProperty("--vh", h + "px");
+  const box = document.querySelector(".cardbox"); if (!box || box.offsetParent === null) return;
+  const cs = getComputedStyle(box), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const gap = Math.max(4, Math.min(8, box.clientWidth * .012)); root.style.setProperty("--cg", gap + "px");
+  const W = box.clientWidth - padX, H = box.clientHeight - padY;
+  // letters row is about 0.62 cell tall plus a 6px gap
+  const cell = Math.floor(Math.min((W - 4 * gap) / 5, (H - 6 - 4 * gap) / 5.62));
+  root.style.setProperty("--cell", Math.max(40, cell) + "px");
+}
+addEventListener("resize", fitPage); if (window.visualViewport) visualViewport.addEventListener("resize", fitPage);
+addEventListener("orientationchange", () => setTimeout(fitPage, 300));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPage);
 
 if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
   $("noRoom").classList.remove("hide"); $("game").classList.add("hide");
@@ -110,20 +150,29 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
     if (conn && conn.open) conn.send({ t, pid: me.pid, nick: me.nick, round: me.round, card: me.card, marks: me.marks });
   }
 
+  // the 25 cells are built once per card; later changes only switch classes, so pictures never reload or blink
+  let builtFor = "";
   function renderCard() {
-    const box = $("cells"); box.innerHTML = "";
+    const box = $("cells"), key = me.card.join(",") + "|" + B.sig();
+    if (builtFor !== key) {
+      builtFor = key; box.innerHTML = "";
+      me.card.forEach((n, i) => {
+        const b = document.createElement("button"); b.className = "cell"; b.dataset.i = i;
+        if (n === 0) { b.classList.add("free"); b.textContent = "FREE"; }
+        else {
+          const s = document.createElement("span"); s.className = "n"; s.textContent = B.letter(n) + n;
+          const c = document.createElement("div"); c.className = "coin"; c.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+          b.append(s, B.img(n), c);
+        }
+        box.append(b);
+      });
+      fitPage();
+    }
     const win = B.lineOf(me.marks) || [];
-    me.card.forEach((n, i) => {
-      const b = document.createElement("button"); b.className = "cell"; b.dataset.i = i;
-      if (n === 0) { b.classList.add("free"); b.textContent = "FREE"; }
-      else {
-        const s = document.createElement("span"); s.className = "n"; s.textContent = B.letter(n) + n;
-        const t = document.createElement("small"); t.textContent = hidden(n) ? "?" : B.CH[n - 1];
-        b.append(s, B.img(n), t); b.setAttribute("aria-label", hidden(n) ? B.letter(n) + n : B.CH[n - 1]);
-        if (me.marks.includes(i)) { const c = document.createElement("div"); c.className = "coin"; c.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>'; b.append(c); b.setAttribute("aria-pressed", "true"); }
-      }
-      if (win.includes(i)) b.classList.add("win");
-      box.append(b);
+    [...box.children].forEach((b, i) => {
+      const n = me.card[i], marked = n !== 0 && me.marks.includes(i);
+      b.classList.toggle("marked", marked); b.classList.toggle("win", win.includes(i));
+      if (n !== 0) { b.setAttribute("aria-pressed", marked); b.setAttribute("aria-label", hidden(n) ? B.letter(n) + n : B.CH[n - 1]); }
     });
   }
   function renderGame() {
@@ -143,6 +192,7 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
       else if (lastWinners === 0) B.overlay("มีผู้ชนะแล้ว", w[0].nick + " บิงโกเป็นคนแรก");
     }
     lastWinners = w.length;
+    fitPage();   // the winner banner changes the height that is left for the card
   }
 
   $("cells").onclick = e => {
@@ -176,13 +226,13 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
     const before = hidSig(game);
     game = { round: m.round, drawn: Array.isArray(m.drawn) ? m.drawn.filter(Number.isInteger) : [], winners: Array.isArray(m.winners) ? m.winners : [],
              guess: m.guess === true, revealed: Array.isArray(m.revealed) ? m.revealed.filter(Number.isInteger) : [] };
-    if (hidSig(game) !== before) changed = true;   // names on the card follow what the host has revealed
+    const namesChanged = hidSig(game) !== before;
     if (me.round !== game.round || !B.validCard(me.card)) {
       const fresh = me.round !== null;
       me.round = game.round; me.card = B.newCard(); me.marks = []; wonShown = false; lastWinners = 0; save(); renderCard(); send();
       if (fresh) B.toast("เริ่มเกมใหม่ ได้แผ่นใหม่แล้ว");
     }
-    if (changed) renderCard();
+    if (changed || namesChanged) renderCard();
     renderGame();
   }
 
