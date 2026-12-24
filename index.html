@@ -123,7 +123,7 @@ main{height:100%;display:grid;gap:var(--gap);padding:var(--gap);grid-template-co
 .revealBtn{font:inherit;font-size:.62em;line-height:1;display:inline-flex;align-items:center;gap:.35em;padding:.3em .8em;border:0;border-radius:999px;background:var(--navy);color:var(--on);cursor:pointer;animation:askpulse 1.4s ease-in-out infinite;max-width:100%}
 .revealBtn .ic{width:1em;height:1em}
 @keyframes askpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--navy) 45%,transparent)}50%{box-shadow:0 0 0 .35em transparent}}
-.adm.on{background:var(--navy);color:var(--on);border-color:var(--navy)}
+.adm.on{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
 /* short upright screens: the three small buttons show icons only so the QR card keeps one row */
 @media (orientation:portrait) and (max-height:620px),(max-aspect-ratio:5/4) and (max-height:620px){ .adm .lbl{display:none} .adm{padding:4px 9px} .adm svg{width:1.3em;height:1.3em} }
 #stage{overflow:clip}   /* the light rays are bigger than the card: clip them without making the card scrollable */
@@ -283,13 +283,20 @@ const players = {};
 const save = () => B.store.set("bbh-state", state);
 /* guess mode: the picture and code come first, the host reveals the name with a button */
 if (!Array.isArray(state.revealed)) state.revealed = [...state.drawn];
-let guess = B.store.get("bbh-guess") === true;
+let guess = B.store.get("bbh-guess") !== false;   // on unless the host turned it off
 const hidden = n => guess && !!n && !state.revealed.includes(n);
 function setGuess(on) {
   guess = on; B.store.set("bbh-guess", on);
   if (on) state.revealed = [...state.drawn];   // names already shown stay shown
-  $("guessBtn").classList.toggle("on", on); $("guessBtn").setAttribute("aria-pressed", on);
+  showGuess();
+  B.toast(on ? "เปิดโหมดเดาก่อน: สุ่มครั้งถัดไปจะขึ้นรูปก่อน แล้วกด “เฉลยชื่อ”" : "ปิดโหมดเดาก่อน: ชื่อขึ้นทันทีหลังสุ่ม");
   save(); render(); broadcast();
+}
+// the button says plainly whether the mode is on
+function showGuess() {
+  const b = $("guessBtn"); b.classList.toggle("on", guess); b.setAttribute("aria-pressed", guess);
+  b.querySelector(".lbl").textContent = guess ? "เดาก่อน: เปิด" : "เดาก่อน: ปิด";
+  b.setAttribute("aria-label", guess ? "โหมดเดาก่อน เปิดอยู่" : "โหมดเดาก่อน ปิดอยู่");
 }
 function reveal() {
   const last = state.drawn[state.drawn.length - 1];
@@ -349,7 +356,7 @@ function setFocus(on) {
 $("focusBtn").onclick = () => setFocus(!document.body.classList.contains("focus"));
 setFocus(B.store.get("bbh-focus") === true);
 $("guessBtn").onclick = () => setGuess(!guess);
-$("guessBtn").classList.toggle("on", guess); $("guessBtn").setAttribute("aria-pressed", guess);
+showGuess();
 
 /* the name is as big as the number; a long name shrinks (down to 55%) so it stays on one line */
 function fitName() {
