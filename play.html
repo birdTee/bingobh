@@ -16,7 +16,14 @@ header .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
 h1{margin:0;font-size:18px;font-weight:600;color:var(--navy);flex:1}
 .banner{background:var(--red);color:#fff;text-align:center;font-weight:600;font-size:18px;padding:10px 16px;line-height:1.3}
 .banner small{display:block;font-size:13px;font-weight:400;opacity:.9}
-#nick{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 14px;margin-bottom:10px}
+.me{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 2px;min-height:0;color:var(--navy);font:inherit;font-size:18px;font-weight:700;cursor:pointer;text-align:left}
+.me #meName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.me .ic{width:20px;height:20px;flex:none}
+.me .pen{width:16px;height:16px;opacity:.7}
+.namebox h2{margin:8px 0 4px;color:var(--navy)}
+.namebox input{width:100%;margin:14px 0;min-height:48px;font-size:18px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.nbtns{display:flex;gap:8px}.nbtns button{flex:1;min-height:46px;border-radius:12px}
+.ghost{background:var(--row);color:var(--ink);border:1px solid var(--line)}
 .now{display:flex;align-items:center;gap:12px;margin-bottom:10px;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow)}
 .now .ball{width:72px;flex:none;margin:0}
 .now .ball .q{font-size:28px}
@@ -60,9 +67,8 @@ html[data-theme="festive"] .cell.win .coin{background:url(ui/coin.webp) center/c
   html,body{height:100%}
   body{height:var(--vh,100svh);overflow:hidden;display:flex;flex-direction:column}
   header .wrap{padding-block:6px}
-  main.wrap{flex:1;min-height:0;width:100%;padding:8px 6px 8px}
+  main.wrap{flex:1;min-height:0;width:100%;padding:8px 6px calc(16px + env(safe-area-inset-bottom))}
   #game{height:100%;display:flex;flex-direction:column;gap:8px}
-  #nick{flex:none;min-height:40px;margin:0}
   .now{flex:none;margin:0;padding:8px 10px;gap:10px}
   .now .ball{width:var(--mini,64px)}
   .cardbox{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px}
@@ -78,7 +84,7 @@ html[data-theme="festive"] .cell.win .coin{background:url(ui/coin.webp) center/c
 </head>
 <body>
 <header><div class="wrap">
-  <h1>บิงโกคาแรคเตอร์</h1>
+  <button class="me" id="meBtn" type="button" title="แก้ไขชื่อ" aria-label="แก้ไขชื่อเล่น"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="meName">ใส่ชื่อ</span><svg class="ic pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
   <span class="conn" id="conn">กำลังเชื่อมต่อ…</span>
   <button class="help" id="sndBtn" type="button" aria-label="เปิด/ปิดเสียง" title="เสียง"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path id="sndWave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
   <button class="help" id="helpBtn" type="button" aria-label="วิธีเล่น" title="วิธีเล่น"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><path d="M12 18h.01"/></svg></button>
@@ -92,7 +98,6 @@ html[data-theme="festive"] .cell.win .coin{background:url(ui/coin.webp) center/c
   </section>
 
   <div id="game">
-    <input id="nick" maxlength="20" placeholder="พิมพ์ชื่อเล่นของคุณ" autocomplete="nickname" aria-label="ชื่อเล่น">
     <div class="now">
       <div class="ball" id="mini"><div class="q">?</div></div>
       <div><span class="lbl">ภาพล่าสุด · ออกแล้ว <span id="pDrawn">0</span>/<span id="pTotal">75</span></span><b id="miniName">รอโฮสต์สุ่มภาพ</b></div>
@@ -109,6 +114,13 @@ html[data-theme="festive"] .cell.win .coin{background:url(ui/coin.webp) center/c
 </main>
 
 <div class="toast hide" id="toast"></div>
+<div class="over hide" id="nameDlg"><form class="box namebox" id="nameForm">
+  <div class="badge"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+  <h2 id="nameTitle">ชื่อเล่นของคุณ</h2>
+  <p class="hint">ชื่อนี้จะขึ้นบนจอโฮสต์เมื่อคุณบิงโก</p>
+  <input id="nickIn" maxlength="20" placeholder="เช่น Bird" autocomplete="nickname" aria-label="ชื่อเล่น" required>
+  <div class="nbtns"><button type="button" class="ghost hide" id="nickCancel">ยกเลิก</button><button type="submit" class="primary" id="nickOk">เข้าร่วมเกม</button></div>
+</form></div>
 <div class="over hide" id="over"><div class="box">
   <div class="badge"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></div><h3 id="overTitle">BINGO!</h3><p id="overText"></p>
   <button class="primary" id="overBtn">ตกลง</button>
@@ -150,6 +162,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPage);
 if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
   $("noRoom").classList.remove("hide"); $("game").classList.add("hide");
   $("conn").textContent = "ไม่มีห้อง"; $("conn").className = "conn bad";
+  $("meBtn").classList.add("hide");
 } else {
   const KEY = "bbh-me-" + hostId;
   let me = B.store.get(KEY) || { pid: B.rid(12), nick: B.store.get("bbh-nick") || "", round: null, card: B.newCard(), marks: [] };
@@ -161,8 +174,21 @@ if (!/^bingobh-[a-z0-9]{6,20}$/.test(hostId)) {
   const save = () => { B.store.set(KEY, me); B.store.set("bbh-nick", me.nick); };
   save();
 
-  $("nick").value = me.nick;
-  let nt; $("nick").oninput = e => { me.nick = e.target.value.slice(0, 20); save(); clearTimeout(nt); nt = setTimeout(send, 400); };
+  /* nickname: asked once right after scanning; the name in the header opens the same box to change it */
+  const showName = () => { $("meName").textContent = me.nick || "ใส่ชื่อ"; };
+  function askName(first) {
+    $("nickIn").value = me.nick; $("nameTitle").textContent = first ? "ชื่อเล่นของคุณ" : "แก้ไขชื่อเล่น";
+    $("nickOk").textContent = first ? "เข้าร่วมเกม" : "บันทึก"; $("nickCancel").classList.toggle("hide", first);
+    $("nameDlg").classList.remove("hide"); setTimeout(() => $("nickIn").focus(), 50);
+  }
+  $("nameForm").onsubmit = e => {
+    e.preventDefault(); const v = $("nickIn").value.trim().slice(0, 20); if (!v) { $("nickIn").focus(); return; }
+    me.nick = v; save(); showName(); send(); $("nameDlg").classList.add("hide"); sfx.unlock(); sfx.chime();
+  };
+  $("nickCancel").onclick = () => $("nameDlg").classList.add("hide");
+  $("meBtn").onclick = () => askName(false);
+  showName();
+  if (!me.nick) askName(true);
 
   function send(t = "update") {
     if (conn && conn.open) conn.send({ t, pid: me.pid, nick: me.nick, round: me.round, card: me.card, marks: me.marks });
